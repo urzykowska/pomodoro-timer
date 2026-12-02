@@ -1,3 +1,5 @@
+mod app;
+
 /*
 .with_icon(
                 // NOTE: Adding an icon is optional
@@ -21,6 +23,6 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "pomodoro",
         native_options,
-        Box::new(|cc| Ok(Box::new(pomodoro::TemplateApp::new(cc)))),
+        Box::new(|cc| Ok(Box::new(app::TemplateApp::new(cc)))),
     )
 }
