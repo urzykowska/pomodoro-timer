@@ -76,7 +76,7 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        egui::Panel::left("settings").show_collapsible(ui, |ui| {
+        egui::SidePanel::left("settings").show_collapsible(ui, |ui| {
             ui.label("test :#");
         });
     }
