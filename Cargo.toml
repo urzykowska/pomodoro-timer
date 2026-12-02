@@ -1,5 +1,5 @@
 [package]
-name = "large-template"
+name = "pomodoro"
 version = "0.1.0"
 edition = "2024"
 
