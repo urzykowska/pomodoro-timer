@@ -76,7 +76,7 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        egui::SidePanel::left("settings").show(ctx, |ui| {
+        egui::SidePanel::right("settings").show(ctx, |ui| {
             ui.label("test :#");
         });
     }
