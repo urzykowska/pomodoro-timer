@@ -46,12 +46,10 @@ impl eframe::App for TemplateApp {
                 }
                 
                 ui.add_space(16.0);
-
-                egui::widgets::global_theme_preference_buttons(ui);
             });
         });
 
-        egui::CentralPanel::default().show(ctx, |ui| { // changed
+        egui::CentralPanel::default().show(ctx, |ui| {
             ui.heading("eframe template");
 
             ui.horizontal(|ui| {
@@ -77,7 +75,7 @@ impl eframe::App for TemplateApp {
         });
 
         egui::SidePanel::right("settings").show(ctx, |ui| {
-            ui.label("test :#");
+            ui.label("Settings");
         });
     }
 }
