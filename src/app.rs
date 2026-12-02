@@ -47,7 +47,6 @@ impl eframe::App for TemplateApp {
                     }
                 });
                 ui.add_space(16.0);
-                }
 
                 egui::widgets::global_theme_preference_buttons(ui);
             });
