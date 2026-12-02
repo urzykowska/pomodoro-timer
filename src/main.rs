@@ -23,5 +23,4 @@ fn main() -> eframe::Result {
         native_options,
         Box::new(|cc| Ok(Box::new(eframe_template::TemplateApp::new(cc)))),
     )
-
 }
