@@ -10,7 +10,7 @@ pub struct TemplateApp {
 
     #[serde(skip)] // This how you opt-out of serialization of a field
     show_settings: bool,
-
+    timer: Timer,
     timer_size: f32,
 }
 
@@ -19,6 +19,7 @@ impl Default for TemplateApp {
         Self {
             label: "Hello World!".to_owned(),
             show_settings: false,
+            timer: Timer::new(),
             timer_size: 64.0,
         }
     }
