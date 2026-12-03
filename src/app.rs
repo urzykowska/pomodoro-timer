@@ -48,6 +48,11 @@ impl eframe::App for TemplateApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let now = Instant::now();
 
+        if matches!(self.timer.state, TimerState::Running { .. }) {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
+
+
         egui::TopBottomPanel::top("top_panel").show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 if ui.button("Quit").clicked() {
@@ -113,7 +118,7 @@ impl eframe::App for TemplateApp {
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 egui::warn_if_debug_build(ui);
             });
-            
+
         });
 
         if self.show_settings {
