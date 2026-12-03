@@ -7,6 +7,7 @@ pub struct TemplateApp {
 
     #[serde(skip)] // This how you opt-out of serialization of a field
     value: f32,
+    show_settings: false,
 }
 
 impl Default for TemplateApp {
@@ -14,6 +15,7 @@ impl Default for TemplateApp {
         Self {
             // Example stuff:
             label: "Hello World!".to_owned(),
+            show_settings: false,
             value: 2.7,
         }
     }
@@ -44,8 +46,12 @@ impl eframe::App for TemplateApp {
                 if ui.button("Quit").clicked() {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
-
+                
                 ui.add_space(16.0);
+
+                if ui.button("Settings").clicked() {
+                    self.show_settings = !self.show_settings;
+                }
             });
         });
 
@@ -69,13 +75,15 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        egui::SidePanel::right("settings")
-            .default_width(220.0)
-            .min_width(140.0)
-            .max_width(400.0)
-            .resizable(false)
-            .show(ctx, |ui| {
-                ui.label("Settings");
-        });
+        if self.show_settings {
+            egui::SidePanel::right("settings")
+                .default_width(220.0)
+                .min_width(140.0)
+                .max_width(400.0)
+                .resizable(true)
+                .show(ctx, |ui| {
+                    ui.label("Settings");
+            });
+        }
     }
 }
