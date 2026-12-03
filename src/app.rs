@@ -69,8 +69,13 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        egui::SidePanel::right("settings").resizable(true).show(ctx, |ui| {
-            ui.label("Settings");
+        egui::SidePanel::right("settings")
+            .default_width(220.0)
+            .min_width(140.0)
+            .max_width(400.0)
+            .resizable(true)
+            .show(ctx, |ui| {
+                ui.label("Settings");
         });
     }
 }
