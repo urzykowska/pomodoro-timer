@@ -1,4 +1,7 @@
 mod app;
+mod timer;
+mod settings;
+mod tasks;
 
 /*
 .with_icon(

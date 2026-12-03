@@ -1,0 +1,8 @@
+#[derive(Serialize, Deserialize)]
+pub struct Task {
+    pub id: u64,
+    pub title: String,
+    pub done: bool,
+    pub created_at: DateTime<Local>,
+    pub completed_at: Option<DateTime<Local>>,
+}
