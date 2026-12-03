@@ -27,7 +27,7 @@ impl Settings {
     pub fn duration_for(&self, phase: Phase) -> Duration {
         let minutes = match phase {
             Phase::Work => self.work_min,
-            Phase:ShortBreak => self.short_break_min,
+            Phase::ShortBreak => self.short_break_min,
             Phase::LongBreak => self.long_break_min,
         };
         Duration::from_secs(minutes as u64 * 60)
