@@ -73,7 +73,7 @@ impl eframe::App for TemplateApp {
             .default_width(220.0)
             .min_width(140.0)
             .max_width(400.0)
-            .resizable(true)
+            .resizable(false)
             .show(ctx, |ui| {
                 ui.label("Settings");
         });
