@@ -114,5 +114,5 @@ fn format_mm_ss(d: std::time::Duration) -> String {
     let total_secs = (d.as_millis() + 999) / 1000;
     let minutes = total_secs / 60;
     let seconds = total_secs % 60;
-    format!("{:02}:{:02}", minutes, seconds);
+    format!("{:02}:{:02}", minutes, seconds)
 }
