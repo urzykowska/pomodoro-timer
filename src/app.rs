@@ -20,7 +20,7 @@ impl Default for TemplateApp {
         Self {
             label: "Hello World!".to_owned(),
             show_settings: false,
-            settings: Settings::new(),
+            settings: Settings::default(),
             timer: Timer::new(),
             timer_size: 64.0,
         }
