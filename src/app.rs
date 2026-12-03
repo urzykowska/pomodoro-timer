@@ -108,11 +108,12 @@ impl eframe::App for TemplateApp {
                 if ui.button("Skip").clicked() {
                     self.timer.skip(now, &self.settings);
                 }
-            })
+            });
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 egui::warn_if_debug_build(ui);
             });
+            
         });
 
         if self.show_settings {
