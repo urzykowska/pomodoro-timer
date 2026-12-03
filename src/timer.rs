@@ -70,10 +70,14 @@ impl Timer {
     }
 
     pub fn skip(&mut self, now: Instant, settings: &Settings) {
+        if self.phase == Phase::Work {
+            // skipped work block counts as done
+            self.completed_work_blocks += 1;
+        }
         self.phase = self.next_phase(settings);
         self.state = TimerState::Idle;
         if settings.auto_start_next {
-            self.start(now)
+            self.start(now);
         }
     }
 
