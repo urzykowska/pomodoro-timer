@@ -1,3 +1,8 @@
+use std::time::{Duration, Instant};
+
+use crate::settings::Settings;
+use crate::timer::{Phase, Timer, TimerState};
+
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct TemplateApp {
@@ -5,6 +10,8 @@ pub struct TemplateApp {
 
     #[serde(skip)] // This how you opt-out of serialization of a field
     show_settings: bool,
+
+    timer_size: f32,
 }
 
 impl Default for TemplateApp {
@@ -12,6 +19,7 @@ impl Default for TemplateApp {
         Self {
             label: "Hello World!".to_owned(),
             show_settings: false,
+            timer_size: 64.0,
         }
     }
 }
@@ -33,6 +41,8 @@ impl eframe::App for TemplateApp {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let now = Instant::now();
+
         egui::TopBottomPanel::top("top_panel").show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 if ui.button("Quit").clicked() {
@@ -48,9 +58,39 @@ impl eframe::App for TemplateApp {
         });
 
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.heading("Pomodoro timer");
-
             ui.separator();
+
+            let phase_name = match self.timer.phase {
+                Phase::Work => "Work",
+                Phase::ShortBreak => "Short break",
+                Phase::LongBreak => "Long break",
+            };
+            ui.heading(phase_name);
+
+            let remaining = self.timer.remaining(now, &self.settings);
+
+            // todo!() different fonts possible
+            ui.label(
+                egui::RichText::new(format_mm_ss(remaining))
+                .size(timer_size)
+                .monospace(),
+            );
+            // Buttons:
+            /*if ui.button("Start").clicked() {
+
+            }
+
+            if ui.button("Pause").clicked() {
+                
+            }
+
+            if ui.button("Reset").clicked() {
+                
+            }
+
+            if ui.button("Skip").clicked() {
+                
+            }*/
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 egui::warn_if_debug_build(ui);
@@ -68,4 +108,11 @@ impl eframe::App for TemplateApp {
             });
         }
     }
+}
+
+fn format_mm_ss(d: std::time::Duration) -> String {
+    let total_secs = (d.as_millis() + 999) / 1000;
+    let minutes = total_secs / 60;
+    let seconds = total_secs % 60;
+    format!("{:02}:{:02}", minutes, seconds);
 }
