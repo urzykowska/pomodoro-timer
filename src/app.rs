@@ -7,7 +7,7 @@ pub struct TemplateApp {
 
     #[serde(skip)] // This how you opt-out of serialization of a field
     value: f32,
-    show_settings: false,
+    show_settings: bool,
 }
 
 impl Default for TemplateApp {
