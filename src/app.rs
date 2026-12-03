@@ -11,6 +11,8 @@ pub struct TemplateApp {
     #[serde(skip)] // This how you opt-out of serialization of a field
     show_settings: bool,
     settings: Settings,
+
+    #[serde(skip)]
     timer: Timer,
     timer_size: f32,
 }
@@ -75,7 +77,7 @@ impl eframe::App for TemplateApp {
             // todo!() different fonts possible
             ui.label(
                 egui::RichText::new(format_mm_ss(remaining))
-                .size(timer_size)
+                .size(self.timer_size)
                 .monospace(),
             );
             // Buttons:
