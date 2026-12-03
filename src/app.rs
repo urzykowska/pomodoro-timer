@@ -69,7 +69,7 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        egui::SidePanel::right("settings").show(ctx, |ui| {
+        egui::SidePanel::right("settings").resizable(true).show(ctx, |ui| {
             ui.label("Settings");
         });
     }
