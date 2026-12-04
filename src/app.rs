@@ -28,6 +28,8 @@ impl Default for TemplateApp {
 
             timer: Timer::new(),
             timer_size: 64.0,
+
+            customize: false,
         }
     }
 }
