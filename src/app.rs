@@ -130,7 +130,7 @@ impl eframe::App for TemplateApp {
                 .show(ctx, |ui| {
                     ui.label("Settings");
                     ui.add(
-                    egui::DragValue::new(settings.work_min)
+                    egui::DragValue::new(&self.settings.work_min)
                         .range(0..=120)
                         .suffix(" work_min"),
                 );
