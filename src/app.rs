@@ -58,7 +58,6 @@ impl eframe::App for TemplateApp {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
 
-
         egui::TopBottomPanel::top("top_panel").show(ctx, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 if ui.button("Quit").clicked() {
