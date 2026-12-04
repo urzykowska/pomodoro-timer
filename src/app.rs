@@ -15,6 +15,8 @@ pub struct TemplateApp {
     #[serde(skip)]
     timer: Timer,
     timer_size: f32,
+
+    customize: bool,
 }
 
 impl Default for TemplateApp {
@@ -143,6 +145,11 @@ impl eframe::App for TemplateApp {
                     ui.label("Blocks before long break");
                     ui.add(
                         egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20)
+                    );
+
+                    ui.label("Customize");
+                    ui.add(
+                        egui::Checkbox::new(&mut self.customize)
                     );
             });
         }
