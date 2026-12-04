@@ -78,7 +78,11 @@ impl eframe::App for TemplateApp {
                 Phase::ShortBreak => "Short break",
                 Phase::LongBreak => "Long break",
             };
-            ui.heading(phase_name);
+
+            element_window("Phase name", self.customize)
+                .show(ctx, |ui|) {
+                    ui.heading(phase_name);
+                };
 
             let remaining = self.timer.remaining(now, &self.settings);
 
