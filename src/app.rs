@@ -99,33 +99,44 @@ impl eframe::App for TemplateApp {
                 .show(ctx, |ui| {
                     ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
             });
-
             
             // Buttons:
             ui.horizontal(|ui| {
-                match self.timer.state {
-                    TimerState::Idle => {
-                        if ui.button("Start").clicked() {
-                            self.timer.start(now);
+
+                element_window("Button 1", self.customize)
+                .show(ctx, |ui| {
+                    match self.timer.state {
+                        TimerState::Idle => {
+                            if ui.button("Start").clicked() {
+                                self.timer.start(now);
+                            }
+                        }
+                        TimerState::Running {..} => {
+                            if ui.button("Pause").clicked() {
+                                self.timer.pause(now);
+                            }
+                        }
+                        TimerState::Paused {..} => {
+                            if ui.button("Resume").clicked() {
+                                self.timer.resume(now);
+                            }
                         }
                     }
-                    TimerState::Running {..} => {
-                        if ui.button("Pause").clicked() {
-                            self.timer.pause(now);
-                        }
+                });
+
+                element_window("Button 2", self.customize)
+                    .show(ctx, |ui| {
+                    if ui.button("Reset").clicked() {
+                        self.timer.reset();
                     }
-                    TimerState::Paused {..} => {
-                        if ui.button("Resume").clicked() {
-                            self.timer.resume(now);
-                        }
+                });
+
+                element_window("Button 3", self.customize)
+                    .show(ctx, |ui| {
+                    if ui.button("Skip").clicked() {
+                        self.timer.skip(now, &self.settings);
                     }
-                }
-                if ui.button("Reset").clicked() {
-                    self.timer.reset();
-                }
-                if ui.button("Skip").clicked() {
-                    self.timer.skip(now, &self.settings);
-                }
+                });
             });
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
