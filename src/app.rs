@@ -148,9 +148,12 @@ impl eframe::App for TemplateApp {
                     ui.add(
                         egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20)
                     );
+                
+                    ui.end_row();
 
-                    ui.label("Customize");
                     ui.checkbox(&mut self.customize, "customize");
+                    ui.end_row();
+
             });
         }
     }
