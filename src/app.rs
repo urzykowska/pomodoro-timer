@@ -82,7 +82,7 @@ impl eframe::App for TemplateApp {
             element_window("Phase name", self.customize)
                 .show(ctx, |ui| {
                     ui.heading(phase_name);
-                });
+            });
 
             let remaining = self.timer.remaining(now, &self.settings);
             
@@ -93,11 +93,14 @@ impl eframe::App for TemplateApp {
                         .size(self.timer_size)
                         .monospace(),
                     );
-                });
+            });
             
+            element_window("Completed work blocks", self.customize)
+                .show(ctx, |ui| {
+                    ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
+            });
 
-            ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
-
+            
             // Buttons:
             ui.horizontal(|ui| {
                 match self.timer.state {
