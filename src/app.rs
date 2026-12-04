@@ -187,7 +187,7 @@ fn format_mm_ss(d: std::time::Duration) -> String {
     format!("{:02}:{:02}", minutes, seconds)
 }
 
-fn element_window(title: &str, customize: bool) -> egui::Window<'static> {
+fn element_window(title: &str, customize: bool, ctx: &egui::Context) -> egui::Window<'static> {
     let frame = if customize {
         egui::Frame::window(&ctx.style())
     } else {
