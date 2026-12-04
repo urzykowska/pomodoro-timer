@@ -79,14 +79,14 @@ impl eframe::App for TemplateApp {
                 Phase::LongBreak => "Long break",
             };
 
-            element_window("Phase name", self.customize)
+            element_window("Phase name", self.customize, ctx)
                 .show(ctx, |ui| {
                     ui.heading(phase_name);
             });
 
             let remaining = self.timer.remaining(now, &self.settings);
             
-            element_window("Timer", self.customize)
+            element_window("Timer", self.customize, ctx)
                 .show(ctx, |ui| {
                     ui.label(
                         egui::RichText::new(format_mm_ss(remaining))
@@ -95,7 +95,7 @@ impl eframe::App for TemplateApp {
                     );
             });
             
-            element_window("Completed work blocks", self.customize)
+            element_window("Completed work blocks", self.customize, ctx)
                 .show(ctx, |ui| {
                     ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
             });
@@ -103,7 +103,7 @@ impl eframe::App for TemplateApp {
             // Buttons:
             ui.horizontal(|ui| {
 
-                element_window("Button 1", self.customize)
+                element_window("Button 1", self.customize, ctx)
                 .show(ctx, |ui| {
                     match self.timer.state {
                         TimerState::Idle => {
@@ -124,14 +124,14 @@ impl eframe::App for TemplateApp {
                     }
                 });
 
-                element_window("Button 2", self.customize)
+                element_window("Button 2", self.customize, ctx)
                     .show(ctx, |ui| {
                     if ui.button("Reset").clicked() {
                         self.timer.reset();
                     }
                 });
 
-                element_window("Button 3", self.customize)
+                element_window("Button 3", self.customize, ctx)
                     .show(ctx, |ui| {
                     if ui.button("Skip").clicked() {
                         self.timer.skip(now, &self.settings);
