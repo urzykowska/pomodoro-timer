@@ -131,10 +131,21 @@ impl eframe::App for TemplateApp {
                     ui.label("Settings");
                     ui.add(
                     egui::DragValue::new(&mut self.settings.work_min)
-                        .range(0..=120)
-                        .suffix(" work_min"),
-                );
+                        .range(1..=120)
+                        .suffix(" work"),
+                    );
 
+                    ui.add(
+                    egui::DragValue::new(&mut self.settings.short_break_min)
+                        .range(1..=120)
+                        .suffix(" short break"),
+                    );
+
+                    ui.add(
+                    egui::DragValue::new(&mut self.settings.long_break_min)
+                        .range(1..=120)
+                        .suffix(" long break"),
+                    );
             });
         }
     }
