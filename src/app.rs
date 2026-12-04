@@ -188,7 +188,14 @@ fn format_mm_ss(d: std::time::Duration) -> String {
 }
 
 fn element_window(title: &str, customize: bool) -> egui::Window<'static> {
+    let frame = if customize {
+        egui::Frame::window(&ctx.style())
+    } else {
+        egui::Frame::NONE
+    };
+
     egui::Window::new(title)
+        .frame(frame)
         .movable(customize)
         .resizable(customize)
         .title_bar(customize)
