@@ -8,7 +8,7 @@ use crate::timer::{Phase, Timer, TimerState};
 pub struct TemplateApp {
     label: String,
 
-    #[serde(skip)] // This how you opt-out of serialization of a field
+    #[serde(skip)]
     show_settings: bool,
     settings: Settings,
 
@@ -23,6 +23,7 @@ impl Default for TemplateApp {
             label: "Hello World!".to_owned(),
             show_settings: false,
             settings: Settings::default(),
+
             timer: Timer::new(),
             timer_size: 64.0,
         }
