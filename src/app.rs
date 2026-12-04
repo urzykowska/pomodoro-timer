@@ -129,6 +129,12 @@ impl eframe::App for TemplateApp {
                 .resizable(true)
                 .show(ctx, |ui| {
                     ui.label("Settings");
+                    ui.add(
+                    egui::DragValue::new(settings::work_min)
+                        .range(0..=120)
+                        .suffix(" work_min"),
+                );
+
             });
         }
     }

@@ -15,8 +15,6 @@ mod tasks;
 */
 
 fn main() -> eframe::Result {
-    println!("Hello, world!");
-
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([400.0, 300.0])
