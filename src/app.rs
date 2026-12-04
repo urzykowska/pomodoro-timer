@@ -85,13 +85,16 @@ impl eframe::App for TemplateApp {
                 });
 
             let remaining = self.timer.remaining(now, &self.settings);
-
-            // todo!() different fonts possible
-            ui.label(
-                egui::RichText::new(format_mm_ss(remaining))
-                .size(self.timer_size)
-                .monospace(),
-            );
+            
+            element_window("Timer", self.customize)
+                .show(ctx, |ui| {
+                    ui.label(
+                        egui::RichText::new(format_mm_ss(remaining))
+                        .size(self.timer_size)
+                        .monospace(),
+                    );
+                });
+            
 
             ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
 
