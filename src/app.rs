@@ -80,9 +80,9 @@ impl eframe::App for TemplateApp {
             };
 
             element_window("Phase name", self.customize)
-                .show(ctx, |ui|) {
+                .show(ctx, |ui| {
                     ui.heading(phase_name);
-                };
+                });
 
             let remaining = self.timer.remaining(now, &self.settings);
 
