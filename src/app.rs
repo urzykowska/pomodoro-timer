@@ -68,8 +68,6 @@ impl eframe::App for TemplateApp {
         });
 
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.separator();
-
             let phase_name = match self.timer.phase {
                 Phase::Work => "Work",
                 Phase::ShortBreak => "Short break",
