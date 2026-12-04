@@ -150,9 +150,7 @@ impl eframe::App for TemplateApp {
                     );
 
                     ui.label("Customize");
-                    ui.add(
-                        egui::Checkbox::new(&mut false, &mut self.customize)
-                    );
+                    ui.checkbox(&mut self.customize, "customize");
             });
         }
     }
