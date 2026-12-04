@@ -129,19 +129,18 @@ impl eframe::App for TemplateApp {
                     ui.label("Settings");
                     ui.label("Work");
                     ui.add(
-                    egui::Slider::new(&mut self.settings.work_min, 1..=120)
+                        egui::Slider::new(&mut self.settings.work_min, 1..=120)
                     );
                     ui.label("Short break");
                     ui.add(
-                    egui::Slider::new(&mut self.settings.short_break_min, 1..=120)
+                        egui::Slider::new(&mut self.settings.short_break_min, 1..=120)
                     );
                     ui.label("Long break");
                     ui.add(
-                    egui::Slider::new(&mut self.settings.long_break_min, 1..=120)
+                        egui::Slider::new(&mut self.settings.long_break_min, 1..=120)
                     );
                     ui.label("Blocks before long break");
                     ui.add(
-                        egui::Slider::new(&mut self.settings.long_break_min, 1..=120)
                         egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20)
                     );
             });
