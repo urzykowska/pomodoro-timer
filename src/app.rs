@@ -16,6 +16,7 @@ pub struct TemplateApp {
     timer: Timer,
     timer_size: f32,
 
+    #[serde(skip)]
     customize: bool,
 }
 
