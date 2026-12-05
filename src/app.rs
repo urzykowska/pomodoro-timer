@@ -113,17 +113,17 @@ impl eframe::App for TemplateApp {
             if scaled_element(ctx, ElementId::MainButton, self.customize, &mut self.styles.buttons, |ui, s| {
                 match self.timer.state {
                     TimerState::Idle => {
-                        if ui.button(styled_text(self.texts.start.as_str(), s)).clicked() {
+                        if ui.button(styled_text("Start", s)).clicked() {
                             self.timer.start(now);
                         }
                     }
                     TimerState::Running { .. } => {
-                        if ui.button(styled_text(self.texts.pause.as_str(), s)).clicked() {
+                        if ui.button(styled_text("Pause", s)).clicked() {
                             self.timer.pause(now);
                         }
                     }
                     TimerState::Paused { .. } => {
-                        if ui.button(styled_text(self.texts.resume.as_str(), s)).clicked() {
+                        if ui.button(styled_text("Resume", s)).clicked() {
                             self.timer.resume(now);
                         }
                     }
