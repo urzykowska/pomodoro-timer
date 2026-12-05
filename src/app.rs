@@ -202,3 +202,6 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context) -> egui::Wi
         .collapsible(false)
 }
 
+fn fitted_font_size(ui: &egui::Ui, text: &str, family: egui::FontFamily) -> f32 {
+
+}
