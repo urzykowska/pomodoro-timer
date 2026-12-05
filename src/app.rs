@@ -203,5 +203,10 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context) -> egui::Wi
 }
 
 fn fitted_font_size(ui: &egui::Ui, text: &str, family: egui::FontFamily) -> f32 {
-
+    let base = 100.0;
+    let galley = ui.painter().layout_no_wrap(
+        text.to_owned(),
+        egui::FontId::new(base, family),
+        egui::Color32::WHITE,
+    )
 }
