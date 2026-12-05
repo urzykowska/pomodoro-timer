@@ -112,17 +112,17 @@ impl eframe::App for TemplateApp {
             if scaled_element(ctx, ElementId::MainButton, self.customize, &mut self.styles.buttons, |ui, s| {
                 match self.timer.state {
                     TimerState::Idle => {
-                        if ui.button(styled(self.texts.start.as_str(), s)).clicked() {
+                        if ui.button(styled_text(self.texts.start.as_str(), s)).clicked() {
                             self.timer.start(now);
                         }
                     }
                     TimerState::Running { .. } => {
-                        if ui.button(styled(self.texts.pause.as_str(), s)).clicked() {
+                        if ui.button(styled_text(self.texts.pause.as_str(), s)).clicked() {
                             self.timer.pause(now);
                         }
                     }
                     TimerState::Paused { .. } => {
-                        if ui.button(styled(self.texts.resume.as_str(), s)).clicked() {
+                        if ui.button(styled_text(self.texts.resume.as_str(), s)).clicked() {
                             self.timer.resume(now);
                         }
                     }
@@ -133,7 +133,7 @@ impl eframe::App for TemplateApp {
 
             // Button 2: Reset
             if scaled_element(ctx, ElementId::ResetButton, self.customize, &mut self.styles.buttons, |ui, s| {
-                if ui.button(styled(self.texts.reset.as_str(), s)).clicked() {
+                if ui.button(styled_text(self.texts.reset.as_str(), s)).clicked() {
                     self.timer.reset();
                 }
             }) {
@@ -142,7 +142,7 @@ impl eframe::App for TemplateApp {
 
             // Button 3: Skip
             if scaled_element(ctx, ElementId::SkipButton, self.customize, &mut self.styles.buttons, |ui, s| {
-                if ui.button(styled(self.texts.skip.as_str(), s)).clicked() {
+                if ui.button(styled_text(self.texts.skip.as_str(), s)).clicked() {
                     self.timer.skip(now, &self.settings);
                 }
             }) {
