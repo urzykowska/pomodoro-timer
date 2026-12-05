@@ -210,5 +210,7 @@ fn fitted_font_size(ui: &egui::Ui, text: &str, family: egui::FontFamily) -> f32 
         egui::FontId::new(base, family),
         egui::Color32::WHITE,
     );
-    
+    let size = galley.size();
+    let cale = (space.x / size.x).min(space.y / size.y);
+    (base * scale * 0.9).max(8.0)
 }
