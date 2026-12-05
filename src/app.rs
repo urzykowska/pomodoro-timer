@@ -109,49 +109,84 @@ impl eframe::App for TemplateApp {
             });
             
             // Buttons:
-            ui.horizontal(|ui| {
-
-                element_window("Button 1", self.customize, ctx)
-                .show(ctx, |ui| {
-                    match self.timer.state {
-                        TimerState::Idle => {
-                            if ui.button("Start").clicked() {
-                                self.timer.start(now);
-                            }
-                        }
-                        TimerState::Running {..} => {
-                            if ui.button("Pause").clicked() {
-                                self.timer.pause(now);
-                            }
-                        }
-                        TimerState::Paused {..} => {
-                            if ui.button("Resume").clicked() {
-                                self.timer.resume(now);
-                            }
+            if scaled_element(ctx, ElementId::MainButton, self.customize, &mut self.styles.buttons, |ui, s| {
+                match self.timer.state {
+                    TimerState::Idle => {
+                        if ui.button(styled(self.texts.start.as_str(), s)).clicked() {
+                            self.timer.start(now);
                         }
                     }
-                });
-
-                element_window("Button 2", self.customize, ctx)
-                    .show(ctx, |ui| {
-                    if ui.button("Reset").clicked() {
-                        self.timer.reset();
+                    TimerState::Running { .. } => {
+                        if ui.button(styled(self.texts.pause.as_str(), s)).clicked() {
+                            self.timer.pause(now);
+                        }
                     }
-                });
-
-                element_window("Button 3", self.customize, ctx)
-                    .show(ctx, |ui| {
-                    if ui.button("Skip").clicked() {
-                        self.timer.skip(now, &self.settings);
+                    TimerState::Paused { .. } => {
+                        if ui.button(styled(self.texts.resume.as_str(), s)).clicked() {
+                            self.timer.resume(now);
+                        }
                     }
-                });
-            });
+                }
+            }) {
+                self.editing = Some(ElementId::MainButton);
+            }
+
+            // Button 2: Reset
+            if scaled_element(ctx, ElementId::ResetButton, self.customize, &mut self.styles.buttons, |ui, s| {
+                if ui.button(styled(self.texts.reset.as_str(), s)).clicked() {
+                    self.timer.reset();
+                }
+            }) {
+                self.editing = Some(ElementId::ResetButton);
+            }
+
+            // Button 3: Skip
+            if scaled_element(ctx, ElementId::SkipButton, self.customize, &mut self.styles.buttons, |ui, s| {
+                if ui.button(styled(self.texts.skip.as_str(), s)).clicked() {
+                    self.timer.skip(now, &self.settings);
+                }
+            }) {
+                self.editing = Some(ElementId::SkipButton);
+            }
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 egui::warn_if_debug_build(ui);
             });
 
         });
+
+        if let Some(id) = self.editing {
+            let mut open = true;
+
+            egui::Window::new(format!("Edit: {}", id.title()))
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    let style = self.styles.get_mut(id);
+
+                    egui::ComboBox::from_label("Font")
+                        .selected_text(style.font.name())
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut style.font, FontChoice::Proportional, "Proportional");
+                            ui.selectable_value(&mut style.font, FontChoice::Monospace, "Monospace");
+                        });
+
+                    ui.horizontal(|ui| {
+                        ui.label("Text colour");
+                        ui.color_edit_button_srgba(&mut style.text_color);
+                    });
+
+                    ui.horizontal(|ui| {
+                        ui.label("Background");
+                        ui.color_edit_button_srgba(&mut style.background);
+                    });
+                });
+
+            if !open || !self.customize {
+                self.editing = None;
+            }
+        }
 
         if self.show_settings {
             egui::SidePanel::right("settings")
