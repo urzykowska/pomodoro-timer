@@ -209,7 +209,7 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context, background:
         .collapsible(false)
 }
 
-fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &mut f32, text: &str, measure: &str, family: egui::FontFamily) {
+/*fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &mut f32, text: &str, measure: &str, family: egui::FontFamily) {
     element_window(title, customize, ctx).show(ctx, |ui| {
         if customize {
             *font_size = fitted_font_size(ui, measure, ui.available_size(), family.clone());
@@ -218,11 +218,43 @@ fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &m
             egui::RichText::new(text).size(*font_size).family(family),
         );
     });
-}
+}*/
 
 // Returns true if it was double-clicked while customizing
 fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, style: &mut ElementStyle) -> bool {
+    let mut double_clicked = false;
 
+    element_window(id.title(), customize, ctx, style.background).show(ctx, |ui| {
+        let available = ui.available_size();
+        let current = *style;
+        let size = current.font_size;
+
+        let used = ui.scope(|ui| add_contents(ui, current)).response.rect;
+
+        if customize {
+            let click = ui.interact(used, ui.id().with("edit"), egui::Sense::click());
+            if click.double_clicked() {
+                double_clicked = true;
+            }
+
+            // fit the font size to the window
+            let used_size = used.size();
+            if used_size.x > 0.0 && used_size.y > 0.0 {
+                let scale = (available.x / used_size.x).min(available.y / used_size.y);
+                let new_size = (size * scale * 0.98).clamp(8.0, 400.0);
+                if (new_size - size).abs() > 0.5 {
+                    style.font_size = new_size;
+                    ctx.request_repaint();
+                }
+            }
+        }
+    });
+
+    double_clicked
+}
+
+fn styled_text(text: impl Into<String>, s: ElementStyle) -> egui::RichText {
+    egui::RichText::new(text).size(s.font_size).family(s.font.family()).color(s.text_color)
 }
 
 fn fitted_font_size(ui: &egui::Ui, text: &str, space: egui::Vec2, family: egui::FontFamily) -> f32 {
