@@ -255,6 +255,13 @@ fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool
 
         let used = ui.scope(|ui| add_contents(ui, current)).response.rect;
 
+        if customize {
+            let click = ui.interact(used, ui.id().with("edit"), egui::Sense::click());
+            if click.double_clicked() {
+                double_clicked = true;
+            }
+        }
+
         if customize && fit {
             let key = ui.id().with("last_width");
             let last_width: Option<f32> = ui.data(|d| d.get_temp(key));
