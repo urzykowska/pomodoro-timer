@@ -2,6 +2,7 @@ mod app;
 mod timer;
 mod settings;
 mod tasks;
+mod style;
 
 /*
 .with_icon(

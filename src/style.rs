@@ -1,0 +1,100 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum FontChoice{
+    Proportional,
+    Monospace,
+}
+
+// todo!() more fonts
+impl FontChoice {
+    pub fn family(self) -> egui::FontFamily {
+        match self {
+            FontChoice::Proportional => egui::FontFamily::Proportional,
+            FontChoice::Monospace => egui::FontFamily::Monospace,
+        }
+    }
+    pub fn name(self) -> &str {
+        match self {
+            FontChoice::Proportional => "Proportional",
+            FontChoice::Monospace => "Monospace",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ElementStyle {
+    pub font_size: f32,
+    pub font: FontChoice,
+    pub text_color: egui::Color32,
+    pub background: egui::Color32,
+}
+
+impl Default for ElementStyle {
+    fn default() -> Self {
+        Self {
+            font_size: 20.0,
+            font: FontChoice::Monospace,
+            text_color: egui::Color32::LIGHT_GRAY,
+            background: egui::Color32::TRANSPARENT,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ElementId {
+    Phase,
+    Timer,
+    Blocks,
+    Controls,
+}
+
+impl ElementId {
+    pub fn title(self) -> &str {
+        match self {
+            ElementId::Phase => "Phase",
+            ElementId::Timer => "Timer",
+            ElementId::Blocks => "Blocks",
+            ElementId::Controls => "Controls",
+        }
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Styles {
+    pub phase: ElementStyle,
+    pub timer: ElementStyle,
+    pub blocks: ElementStyle,
+    pub controls: ElementStyle,
+}
+
+impl Default for Styles {
+    fn default() -> Self {
+        Self {
+            phase: ElementStyle {
+                font_size: 28.0,
+                ..Default::default()
+            },
+            timer: ElementStyle {
+                font_size: 64.0,
+                font: FontChoice::Monospace,
+                ..Default::default()
+            },
+            blocks: ElementStyle::default(),
+            controls: ElementStyle::default(),
+        }
+    }
+}
+
+impl Styles {
+    pub fn get_mut(&mut self, id: ElementId) -> &mut ElementStyle {
+        match id {
+            ElementId::Phase => &mut self.phase,
+            ElementId::Timer => &mut self.timer,
+            ElementId::Blocks => &mut self.blocks,
+            ElementId::Controls => &mut self.controls,
+        }
+    }
+}
