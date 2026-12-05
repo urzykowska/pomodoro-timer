@@ -58,7 +58,9 @@ impl ElementId {
             ElementId::Phase => "Phase",
             ElementId::Timer => "Timer",
             ElementId::Blocks => "Blocks",
-            ElementId::Controls => "Controls",
+            ElementId::MainButton => "Main button",
+            ElementId::ResetButton => "Reset button",
+            ElementId::SkipButton => "Skip button",
         }
     }
 }
