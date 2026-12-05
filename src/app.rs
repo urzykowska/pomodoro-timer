@@ -34,7 +34,8 @@ impl Default for TemplateApp {
 
             timer: Timer::new(),
             styles: Styles::default(),
-
+            editing: None,
+            
             customize: false,
         }
     }
