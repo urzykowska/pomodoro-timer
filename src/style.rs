@@ -47,7 +47,9 @@ pub enum ElementId {
     Phase,
     Timer,
     Blocks,
-    Controls,
+    MainButton,
+    ResetButton,
+    SkipButton,
 }
 
 impl ElementId {
