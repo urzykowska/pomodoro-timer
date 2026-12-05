@@ -67,7 +67,7 @@ pub struct Styles {
     pub phase: ElementStyle,
     pub timer: ElementStyle,
     pub blocks: ElementStyle,
-    pub controls: ElementStyle,
+    pub buttons: ElementStyle,
 }
 
 impl Default for Styles {
