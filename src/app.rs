@@ -280,16 +280,3 @@ fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool
 fn styled_text(text: impl Into<String>, s: ElementStyle) -> egui::RichText {
     egui::RichText::new(text).size(s.font_size).family(s.font.family()).color(s.text_color)
 }
-
-fn fitted_font_size(ui: &egui::Ui, text: &str, space: egui::Vec2, family: egui::FontFamily) -> f32 {
-    let base = 100.0;
-    // todo!() change font color
-    let galley = ui.painter().layout_no_wrap(
-        text.to_owned(),
-        egui::FontId::new(base, family),
-        egui::Color32::WHITE,
-    );
-    let size = galley.size();
-    let scale = (space.x / size.x).min(space.y / size.y);
-    (base * scale * 0.9).max(8.0)
-}
