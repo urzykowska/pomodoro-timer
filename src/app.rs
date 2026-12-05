@@ -245,7 +245,7 @@ fn element_window(title: &str, customize: bool, resizable: bool, ctx: &egui::Con
 fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool, style: &mut ElementStyle, add_contents: impl FnOnce(&mut egui::Ui, ElementStyle)) -> bool {
     let mut double_clicked = false;
 
-    element_window(id.title(), customize, ctx, style.background).show(ctx, |ui| {
+    element_window(id.title(), customize, fit, ctx, style.background).show(ctx, |ui| {
         let available = ui.available_size();
         let current = *style;
         let size = current.font_size;
