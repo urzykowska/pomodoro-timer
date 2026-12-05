@@ -14,10 +14,14 @@ pub struct TemplateApp {
 
     #[serde(skip)]
     timer: Timer,
-    timer_size: f32,
 
     #[serde(skip)]
     customize: bool,
+
+    styles: Styles,
+
+    #[serde(skip)]
+    editing: Option<ElementId> // which element's edit window is open
 }
 
 impl Default for TemplateApp {
@@ -193,12 +197,8 @@ fn format_mm_ss(d: std::time::Duration) -> String {
     format!("{:02}:{:02}", minutes, seconds)
 }
 
-fn element_window(title: &str, customize: bool, ctx: &egui::Context) -> egui::Window<'static> {
-    let frame = if customize {
-        egui::Frame::window(&ctx.style())
-    } else {
-        egui::Frame::NONE
-    };
+fn element_window(title: &str, customize: bool, ctx: &egui::Context, background: egui::Color32) -> egui::Window<'static> {
+    let frame = egui::Frame::NONE.fill(background);
 
     egui::Window::new(title)
         .frame(frame)
@@ -217,6 +217,11 @@ fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &m
             egui::RichText::new(text).size(*font_size).family(family),
         );
     });
+}
+
+// Returns true if it was double-clicked while customizing
+fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, style: &mut ElementStyle) -> bool {
+
 }
 
 fn fitted_font_size(ui: &egui::Ui, text: &str, space: egui::Vec2, family: egui::FontFamily) -> f32 {
