@@ -213,7 +213,7 @@ fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &m
     });
 }
 
-fn fitted_font_size(ui: &egui::Ui, text: &str, family: egui::FontFamily) -> f32 {
+fn fitted_font_size(ui: &egui::Ui, text: &str, space: egui::Vec2, family: egui::FontFamily) -> f32 {
     let base = 100.0;
     // todo!() change font color
     let galley = ui.painter().layout_no_wrap(
