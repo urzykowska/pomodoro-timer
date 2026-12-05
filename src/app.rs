@@ -221,7 +221,7 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context, background:
 }*/
 
 // Returns true if it was double-clicked while customizing
-fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, style: &mut ElementStyle) -> bool {
+fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, style: &mut ElementStyle, add_contents: impl FnOnce(&mut egui::Ui, ElementStyle)) -> bool {
     let mut double_clicked = false;
 
     element_window(id.title(), customize, ctx, style.background).show(ctx, |ui| {
