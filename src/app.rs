@@ -236,21 +236,10 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context, background:
     egui::Window::new(title)
         .frame(frame)
         .movable(customize)
-        .resizable(customize)
+        .resizable(customize && resizable)
         .title_bar(customize)
         .collapsible(false)
 }
-
-/*fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &mut f32, text: &str, measure: &str, family: egui::FontFamily) {
-    element_window(title, customize, ctx).show(ctx, |ui| {
-        if customize {
-            *font_size = fitted_font_size(ui, measure, ui.available_size(), family.clone());
-        }
-        ui.label(
-            egui::RichText::new(text).size(*font_size).family(family),
-        );
-    });
-}*/
 
 // Returns true if it was double-clicked while customizing
 fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool, style: &mut ElementStyle, add_contents: impl FnOnce(&mut egui::Ui, ElementStyle)) -> bool {
