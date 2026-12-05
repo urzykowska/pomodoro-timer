@@ -255,19 +255,19 @@ fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool
 
         let used = ui.scope(|ui| add_contents(ui, current)).response.rect;
 
-        if customize {
-            let click = ui.interact(used, ui.id().with("edit"), egui::Sense::click());
-            if click.double_clicked() {
-                double_clicked = true;
-            }
+        if customize && fit {
+            let key = ui.id().with("last_width");
+            let last_width: Option<f32> = ui.data(|d| d.get_temp(key));
+            ui.data_mut(|d| d.insert_temp(key, available.x));
 
-            // fit the font size to the window
-            let used_size = used.size();
-            if used_size.x > 0.0 && used_size.y > 0.0 {
-                let scale = (available.x / used_size.x).min(available.y / used_size.y);
-                let new_size = (size * scale * 0.98).clamp(8.0, 400.0);
-                if (new_size - size).abs() > 0.5 {
-                    style.font_size = new_size;
+            let dragging = ctx.input(|i| i.pointer.primary_down());
+
+            if let Some(last_width) = last_width {
+                let changed = (available.x - last_width).abs() > 0.5;
+
+                if dragging && changed && last_width > 0.0 {
+                    let ratio = available.x / last_width;
+                    style.font_size = (size * ratio).clamp(8.0, 400.0);
                     ctx.request_repaint();
                 }
             }
