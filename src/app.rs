@@ -2,6 +2,7 @@ use std::time::{Duration, Instant};
 
 use crate::settings::Settings;
 use crate::timer::{Phase, Timer, TimerState};
+use crate::style::{ElementId, ElementStyle, FontChoice, Styles};
 
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
