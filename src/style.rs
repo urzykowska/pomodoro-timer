@@ -94,7 +94,9 @@ impl Styles {
             ElementId::Phase => &mut self.phase,
             ElementId::Timer => &mut self.timer,
             ElementId::Blocks => &mut self.blocks,
-            ElementId::Controls => &mut self.controls,
+            ElementId::MainButton | ElementId::ResetButton | ElementId::SkipButton => {
+                &mut self.buttons
+            }
         }
     }
 }
