@@ -141,7 +141,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 3: Skip
-            if scaled_element(ctx, ElementId::SkipButton, self.customize, &mut self.styles.buttons, |ui, s| {
+            if scaled_element(ctx, ElementId::SkipButton, self.customize, false, &mut self.styles.buttons, |ui, s| {
                 if ui.button(styled_text("Skip", s)).clicked() {
                     self.timer.skip(now, &self.settings);
                 }
