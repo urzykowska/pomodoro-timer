@@ -201,3 +201,4 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context) -> egui::Wi
         .title_bar(customize)
         .collapsible(false)
 }
+
