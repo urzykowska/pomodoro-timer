@@ -86,14 +86,20 @@ impl eframe::App for TemplateApp {
 
             let remaining = self.timer.remaining(now, &self.settings);
             
-            element_window("Timer", self.customize, ctx)
+            /*element_window("Timer", self.customize, ctx)
                 .show(ctx, |ui| {
                     ui.label(
                         egui::RichText::new(format_mm_ss(remaining))
                         .size(self.timer_size)
                         .monospace(),
                     );
-            });
+            });*/
+
+            text_element(
+                ctx, "Timer", self.customize, &mut self.timer_size,
+                &format_mm_ss(remaining), "00:00",
+                egui::FontFamily::Monospace,
+            );
             
             element_window("Completed work blocks", self.customize, ctx)
                 .show(ctx, |ui| {
