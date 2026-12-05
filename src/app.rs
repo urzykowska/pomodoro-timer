@@ -222,6 +222,6 @@ fn fitted_font_size(ui: &egui::Ui, text: &str, space: egui::Vec2, family: egui::
         egui::Color32::WHITE,
     );
     let size = galley.size();
-    let cale = (space.x / size.x).min(space.y / size.y);
+    let scale = (space.x / size.x).min(space.y / size.y);
     (base * scale * 0.9).max(8.0)
 }
