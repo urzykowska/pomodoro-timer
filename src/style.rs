@@ -14,7 +14,7 @@ impl FontChoice {
             FontChoice::Monospace => egui::FontFamily::Monospace,
         }
     }
-    pub fn name(self) -> &str {
+    pub fn name(self) -> &'static str {
         match self {
             FontChoice::Proportional => "Proportional",
             FontChoice::Monospace => "Monospace",
@@ -51,7 +51,7 @@ pub enum ElementId {
 }
 
 impl ElementId {
-    pub fn title(self) -> &str {
+    pub fn title(self) -> &'static str {
         match self {
             ElementId::Phase => "Phase",
             ElementId::Timer => "Timer",
