@@ -87,19 +87,19 @@ impl eframe::App for TemplateApp {
 
             let remaining = self.timer.remaining(now, &self.settings);
             
-            if scaled_element(ctx, ElementId::Phase, self.customize, &mut self.styles.phase, |ui, s| {
+            if scaled_element(ctx, ElementId::Phase, self.customize, true, &mut self.styles.phase, |ui, s| {
                 ui.label(styled_text(phase_name, s));
             }) {
                 self.editing = Some(ElementId::Phase);
             }
 
-            if scaled_element(ctx, ElementId::Timer, self.customize, &mut self.styles.timer, |ui, s| {
+            if scaled_element(ctx, ElementId::Timer, self.customize,true, &mut self.styles.timer, |ui, s| {
                 ui.label(styled_text(format_mm_ss(remaining), s));
             }) {
                 self.editing = Some(ElementId::Timer);
             }
             
-            if scaled_element(ctx, ElementId::Blocks, self.customize, &mut self.styles.blocks, |ui, s| {
+            if scaled_element(ctx, ElementId::Blocks, self.customize, true, &mut self.styles.blocks, |ui, s| {
                 ui.label(styled_text(
                     format!("Blocks finished: {}", self.timer.completed_work_blocks),
                     s,
