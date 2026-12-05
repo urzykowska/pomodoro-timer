@@ -230,7 +230,7 @@ fn format_mm_ss(d: std::time::Duration) -> String {
     format!("{:02}:{:02}", minutes, seconds)
 }
 
-fn element_window(title: &str, customize: bool, ctx: &egui::Context, background: egui::Color32) -> egui::Window<'static> {
+fn element_window(title: &str, customize: bool, resizable: bool, ctx: &egui::Context, background: egui::Color32) -> egui::Window<'static> {
     let frame = egui::Frame::NONE.fill(background);
 
     egui::Window::new(title)
