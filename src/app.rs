@@ -35,7 +35,7 @@ impl Default for TemplateApp {
             timer: Timer::new(),
             styles: Styles::default(),
             editing: None,
-            
+
             customize: false,
         }
     }
@@ -84,11 +84,6 @@ impl eframe::App for TemplateApp {
                 Phase::ShortBreak => "Short break",
                 Phase::LongBreak => "Long break",
             };
-
-            element_window("Phase name", self.customize, ctx)
-                .show(ctx, |ui| {
-                    ui.heading(phase_name);
-            });
 
             let remaining = self.timer.remaining(now, &self.settings);
             
