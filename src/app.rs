@@ -44,12 +44,12 @@ impl Default for TemplateApp {
 impl TemplateApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         // Load previous app state (if any).
-        /*if let Some(storage) = cc.storage {
+        /*}*/
+        let mut app: Self = if let Some(storage) = cc.storage {
             eframe::get_value(storage, eframe::APP_KEY).unwrap_or_default()
         } else {
             Default::default()
-        }*/
-        let mut app: Self = /* the existing if/else that loads storage */;
+        }/* the existing if/else that loads storage */;
         app.styles = Styles::default();
         app
     }
