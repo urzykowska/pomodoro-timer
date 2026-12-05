@@ -209,5 +209,6 @@ fn fitted_font_size(ui: &egui::Ui, text: &str, family: egui::FontFamily) -> f32 
         text.to_owned(),
         egui::FontId::new(base, family),
         egui::Color32::WHITE,
-    )
+    );
+    
 }
