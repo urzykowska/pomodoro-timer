@@ -109,7 +109,7 @@ impl eframe::App for TemplateApp {
             }
             
             // Buttons:
-            if scaled_element(ctx, ElementId::MainButton, self.customize, &mut self.styles.buttons, |ui, s| {
+            if scaled_element(ctx, ElementId::MainButton, self.customize, true, &mut self.styles.buttons, |ui, s| {
                 match self.timer.state {
                     TimerState::Idle => {
                         if ui.button(styled_text("Start", s)).clicked() {
