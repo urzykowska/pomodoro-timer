@@ -132,7 +132,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 2: Reset
-            if scaled_element(ctx, ElementId::ResetButton, self.customize, &mut self.styles.buttons, |ui, s| {
+            if scaled_element(ctx, ElementId::ResetButton, self.customize, false, &mut self.styles.buttons, |ui, s| {
                 if ui.button(styled_text("Reset", s)).clicked() {
                     self.timer.reset();
                 }
