@@ -101,7 +101,7 @@ impl eframe::App for TemplateApp {
             });*/
 
             if scaled_element(ctx, ElementId::Timer, self.customize, &mut self.styles.timer, |ui, s| {
-                ui.label(styled(format_mm_ss(remaining), s));
+                ui.label(styled_text(format_mm_ss(remaining), s));
             }) {
                 self.editing = Some(ElementId::Timer);
             }
