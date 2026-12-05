@@ -91,14 +91,11 @@ impl eframe::App for TemplateApp {
 
             let remaining = self.timer.remaining(now, &self.settings);
             
-            /*element_window("Timer", self.customize, ctx)
-                .show(ctx, |ui| {
-                    ui.label(
-                        egui::RichText::new(format_mm_ss(remaining))
-                        .size(self.timer_size)
-                        .monospace(),
-                    );
-            });*/
+            if scaled_element(ctx, ElementId::Phase, self.customize, &mut self.styles.phase, |ui, s| {
+                ui.heading(phase_name);
+            }) {
+                self.editing = Some(ElementId::Phase);
+            }
 
             if scaled_element(ctx, ElementId::Timer, self.customize, &mut self.styles.timer, |ui, s| {
                 ui.label(styled_text(format_mm_ss(remaining), s));
