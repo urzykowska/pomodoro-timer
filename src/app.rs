@@ -100,12 +100,12 @@ impl eframe::App for TemplateApp {
                     );
             });*/
 
-            text_element(
-                ctx, "Timer", self.customize, &mut self.timer_size,
-                &format_mm_ss(remaining), "00:00",
-                egui::FontFamily::Monospace,
-            );
-            
+            if scaled_element(ctx, ElementId::Timer, self.customize, &mut self.styles.timer, |ui, s| {
+                ui.label(styled(format_mm_ss(remaining), s));
+            }) {
+                self.editing = Some(ElementId::Timer);
+            }
+        
             element_window("Completed work blocks", self.customize, ctx)
                 .show(ctx, |ui| {
                     ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
