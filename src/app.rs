@@ -33,7 +33,7 @@ impl Default for TemplateApp {
             settings: Settings::default(),
 
             timer: Timer::new(),
-            timer_size: 64.0,
+            styles: Styles::default(),
 
             customize: false,
         }
