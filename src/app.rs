@@ -88,7 +88,7 @@ impl eframe::App for TemplateApp {
             let remaining = self.timer.remaining(now, &self.settings);
             
             if scaled_element(ctx, ElementId::Phase, self.customize, &mut self.styles.phase, |ui, s| {
-                ui.heading(phase_name);
+                ui.label(styled_text(phase_name, s));
             }) {
                 self.editing = Some(ElementId::Phase);
             }
