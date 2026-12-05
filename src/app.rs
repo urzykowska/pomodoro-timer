@@ -202,6 +202,17 @@ fn element_window(title: &str, customize: bool, ctx: &egui::Context) -> egui::Wi
         .collapsible(false)
 }
 
+fn text_element(ctx: &egui::Context, title: &str, customize: bool, font_size: &mut f32, text: &str, measure: &str, family: egui::FontFamily) {
+    element_window(title, customize, ctx).show(ctx, |ui| {
+        if customize {
+            *font_size = fitted_font_size(ui, measure, ui.available_size(), family.clone());
+        }
+        ui.label(
+            egui::RichText::new(text).size(*font_size).family(family),
+        );
+    });
+}
+
 fn fitted_font_size(ui: &egui::Ui, text: &str, family: egui::FontFamily) -> f32 {
     let base = 100.0;
     // todo!() change font color
