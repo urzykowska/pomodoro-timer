@@ -99,9 +99,12 @@ impl eframe::App for TemplateApp {
                 self.editing = Some(ElementId::Timer);
             }
             
-            if scaled_element(ctx, ElementId::Blocks, self.customize, &mut self.styles.timer, |ui, s| {
-                ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
-            }) {
+            if scaled_element(ctx, ElementId::Blocks, self.customize, &mut self.styles.blocks, |ui, s| {
+                ui.label(styled_text(
+                    format!("Blocks finished: {}", self.timer.completed_work_blocks),
+                    s,
+                ));
+            }) {{
                 self.editing = Some(ElementId::Blocks);
             }
             
