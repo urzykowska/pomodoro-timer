@@ -29,7 +29,7 @@ impl Default for TemplateApp {
     fn default() -> Self {
         Self {
             label: "Hello World!".to_owned(),
-            show_settings: false,
+            show_settings: trye,
             settings: Settings::default(),
 
             timer: Timer::new(),
