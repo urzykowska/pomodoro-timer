@@ -102,11 +102,12 @@ impl eframe::App for TemplateApp {
             }) {
                 self.editing = Some(ElementId::Timer);
             }
-        
-            element_window("Completed work blocks", self.customize, ctx)
-                .show(ctx, |ui| {
-                    ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
-            });
+            
+            if scaled_element(ctx, ElementId::Blocks, self.customize, &mut self.styles.timer, |ui, s| {
+                ui.label(format!("Blocks finished: {}", self.timer.completed_work_blocks));
+            }) {
+                self.editing = Some(ElementId::Blocks);
+            }
             
             // Buttons:
             if scaled_element(ctx, ElementId::MainButton, self.customize, &mut self.styles.buttons, |ui, s| {
