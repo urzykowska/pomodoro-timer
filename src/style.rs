@@ -83,7 +83,7 @@ impl Default for Styles {
                 ..Default::default()
             },
             blocks: ElementStyle::default(),
-            controls: ElementStyle::default(),
+            buttons: ElementStyle::default(),
         }
     }
 }
