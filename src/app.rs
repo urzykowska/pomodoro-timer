@@ -104,7 +104,7 @@ impl eframe::App for TemplateApp {
                     format!("Blocks finished: {}", self.timer.completed_work_blocks),
                     s,
                 ));
-            }) {{
+            }) {
                 self.editing = Some(ElementId::Blocks);
             }
             
