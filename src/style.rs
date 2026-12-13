@@ -37,7 +37,7 @@ pub enum BackgroundStyle{
 
 impl Default for BackgroundStyle {
     fn default() -> Self {
-        BackgroundStyle::Color(egui::Color32::from_rgb(30, 30, 30))
+        BackgroundStyle::Color(egui::Color32::TRANSPARENT)
     }
 }
 
