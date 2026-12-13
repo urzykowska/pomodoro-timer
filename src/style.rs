@@ -31,6 +31,13 @@ pub struct FourSides {
     pub bottom: f32,
 }
 
+[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(default)]
+pub enum BackgroundStyle{
+    Color,
+    Image,
+}
+
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
@@ -38,7 +45,7 @@ pub struct ElementStyle {
     pub font: FontChoice,
     pub text_color: egui::Color32,
 
-    pub background: egui::Color32,
+    pub background: BackgroundStyle,
 
     pub margin: FourSides,
     pub padding: FourSides,
