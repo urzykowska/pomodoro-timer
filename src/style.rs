@@ -124,7 +124,7 @@ pub struct Styles {
     pub blocks: ElementStyle,
     pub main_botton: ElementStyle,
     pub reset_button: ElementStyle,
-    pub skip_button: ElementSty
+    pub skip_button: ElementStyle,
 }
 
 impl Default for Styles {
