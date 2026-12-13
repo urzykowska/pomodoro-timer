@@ -111,3 +111,8 @@ pub struct ElementConfig {
     pub label: Option<String>,
 }
 
+impl ElementConfig {
+    pub fn with_style(style: ElementStyle) -> Self {
+        Self { style: style, label: None }
+    }
+}
