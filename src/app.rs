@@ -1,12 +1,12 @@
 use std::time::{Duration, Instant};
 
-use crate::settings::{Settings, ElementId, Styles};
+use crate::settings::{ElementId, Settings, Styles};
+use crate::style::{BackgroundStyle, ElementStyle, FontChoice};
 use crate::timer::{Phase, Timer, TimerState};
-use crate::style::{ElementStyle, FontChoice};
 
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
-pub struct PomodoroApp {
+pub struct TemplateApp {
     label: String,
 
     #[serde(skip)]
@@ -22,13 +22,13 @@ pub struct PomodoroApp {
     styles: Styles,
 
     #[serde(skip)]
-    editing: Option<ElementId> // which element's edit window is open
+    editing: Option<ElementId>, // which element's edit window is open
 }
 
-impl Default for PomodoroApp {
+impl Default for TemplateApp {
     fn default() -> Self {
         Self {
-            label: "Pomodoro".to_owned(),
+            label: "Hello World!".to_owned(),
             show_settings: true,
             settings: Settings::default(),
 
@@ -41,7 +41,7 @@ impl Default for PomodoroApp {
     }
 }
 
-impl PomodoroApp {
+impl TemplateApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         // Load previous app state (if any).
         if let Some(storage) = cc.storage {
@@ -52,7 +52,7 @@ impl PomodoroApp {
     }
 }
 
-impl eframe::App for PomodoroApp {
+impl eframe::App for TemplateApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         eframe::set_value(storage, eframe::APP_KEY, self);
     }
@@ -69,7 +69,7 @@ impl eframe::App for PomodoroApp {
                 if ui.button("Quit").clicked() {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
-                
+
                 ui.add_space(16.0);
 
                 if ui.button("Settings").clicked() {
@@ -86,19 +86,19 @@ impl eframe::App for PomodoroApp {
             };
 
             let remaining = self.timer.remaining(now, &self.settings);
-            
+
             if scaled_element(ctx, ElementId::Phase, self.customize, true, &mut self.styles.phase, |ui, s| {
                 ui.label(styled_text(phase_name, s));
             }) {
                 self.editing = Some(ElementId::Phase);
             }
 
-            if scaled_element(ctx, ElementId::Timer, self.customize,true, &mut self.styles.timer, |ui, s| {
+            if scaled_element(ctx, ElementId::Timer, self.customize, true, &mut self.styles.timer, |ui, s| {
                 ui.label(styled_text(format_mm_ss(remaining), s));
             }) {
                 self.editing = Some(ElementId::Timer);
             }
-            
+
             if scaled_element(ctx, ElementId::Blocks, self.customize, true, &mut self.styles.blocks, |ui, s| {
                 ui.label(styled_text(
                     format!("Blocks finished: {}", self.timer.completed_work_blocks),
@@ -107,7 +107,7 @@ impl eframe::App for PomodoroApp {
             }) {
                 self.editing = Some(ElementId::Blocks);
             }
-            
+
             // Buttons:
             if scaled_element(ctx, ElementId::MainButton, self.customize, true, &mut self.styles.buttons, |ui, s| {
                 match self.timer.state {
@@ -152,7 +152,6 @@ impl eframe::App for PomodoroApp {
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 egui::warn_if_debug_build(ui);
             });
-
         });
 
         if let Some(id) = self.editing {
@@ -179,7 +178,15 @@ impl eframe::App for PomodoroApp {
 
                     ui.horizontal(|ui| {
                         ui.label("Background");
-                        ui.color_edit_button_srgba(&mut style.background);
+                        // The colour picker only makes sense for a colour background.
+                        match &mut style.background {
+                            BackgroundStyle::Color(color) => {
+                                ui.color_edit_button_srgba(color);
+                            }
+                            BackgroundStyle::Image { path } => {
+                                ui.label(format!("image: {path}"));
+                            }
+                        }
                     });
                 });
 
@@ -197,28 +204,19 @@ impl eframe::App for PomodoroApp {
                 .show(ctx, |ui| {
                     ui.label("Settings");
                     ui.label("Work");
-                    ui.add(
-                        egui::Slider::new(&mut self.settings.work_min, 1..=120)
-                    );
+                    ui.add(egui::Slider::new(&mut self.settings.work_min, 1..=120));
                     ui.label("Short break");
-                    ui.add(
-                        egui::Slider::new(&mut self.settings.short_break_min, 1..=120)
-                    );
+                    ui.add(egui::Slider::new(&mut self.settings.short_break_min, 1..=120));
                     ui.label("Long break");
-                    ui.add(
-                        egui::Slider::new(&mut self.settings.long_break_min, 1..=120)
-                    );
+                    ui.add(egui::Slider::new(&mut self.settings.long_break_min, 1..=120));
                     ui.label("Blocks before long break");
-                    ui.add(
-                        egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20)
-                    );
-                
+                    ui.add(egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20));
+
                     ui.end_row();
 
                     ui.checkbox(&mut self.customize, "customize");
                     ui.end_row();
-
-            });
+                });
         }
     }
 }
@@ -228,6 +226,15 @@ fn format_mm_ss(d: std::time::Duration) -> String {
     let minutes = total_secs / 60;
     let seconds = total_secs % 60;
     format!("{:02}:{:02}", minutes, seconds)
+}
+
+/// Colour used to fill the element's frame.
+/// Image backgrounds are not drawn yet, so they fall back to transparent.
+fn background_color(background: &BackgroundStyle) -> egui::Color32 {
+    match background {
+        BackgroundStyle::Color(color) => *color,
+        BackgroundStyle::Image { .. } => egui::Color32::TRANSPARENT,
+    }
 }
 
 fn element_window(title: &str, customize: bool, resizable: bool, ctx: &egui::Context, background: egui::Color32) -> egui::Window<'static> {
@@ -241,16 +248,25 @@ fn element_window(title: &str, customize: bool, resizable: bool, ctx: &egui::Con
         .collapsible(false)
 }
 
-// Returns true if it was double-clicked while customizing
-fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool, style: &mut ElementStyle, add_contents: impl FnOnce(&mut egui::Ui, ElementStyle)) -> bool {
+/// Returns true if it was double-clicked while customizing.
+fn scaled_element(
+    ctx: &egui::Context,
+    id: ElementId,
+    customize: bool,
+    fit: bool,
+    style: &mut ElementStyle,
+    add_contents: impl FnOnce(&mut egui::Ui, &ElementStyle),
+) -> bool {
     let mut double_clicked = false;
 
-    element_window(id.title(), customize, fit, ctx, style.background).show(ctx, |ui| {
+    element_window(id.title(), customize, fit, ctx, background_color(&style.background)).show(ctx, |ui| {
         let available = ui.available_size();
-        let current = *style;
+        // ElementStyle is no longer Copy, so take one explicit copy for drawing;
+        // `style` itself is modified below (font scaling).
+        let current = style.clone();
         let size = current.font_size;
 
-        let used = ui.scope(|ui| add_contents(ui, current)).response.rect;
+        let used = ui.scope(|ui| add_contents(ui, &current)).response.rect;
 
         if customize {
             let click = ui.interact(used, ui.id().with("edit"), egui::Sense::click());
@@ -281,6 +297,9 @@ fn scaled_element(ctx: &egui::Context, id: ElementId, customize: bool, fit: bool
     double_clicked
 }
 
-fn styled_text(text: impl Into<String>, s: ElementStyle) -> egui::RichText {
-    egui::RichText::new(text).size(s.font_size).family(s.font.family()).color(s.text_color)
+fn styled_text(text: impl Into<String>, s: &ElementStyle) -> egui::RichText {
+    egui::RichText::new(text)
+        .size(s.font_size)
+        .family(s.font.family())
+        .color(s.text_color)
 }
