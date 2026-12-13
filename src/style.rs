@@ -66,7 +66,11 @@ impl Default for ElementStyle {
             font_size: 20.0,
             font: FontChoice::Monospace,
             text_color: egui::Color32::LIGHT_GRAY,
+
             background: BackgroundStyle::default(),
+
+            margin: FourSides {20.0, 20.0, 20.0, 20.0},
+            
         }
     }
 }
