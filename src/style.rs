@@ -81,8 +81,8 @@ impl Default for ElementStyle {
 
             background: BackgroundStyle::default(),
 
-            margin: FourSides { left: 4.0, right: 4.0, top: 4.0, bottom: 4.0 },
-            padding: FourSides { left: 8.0, right: 8.0, top: 8.0, bottom: 8.0 },
+            margin: FourSides::all(4.0),
+            padding: FourSides::all(8.0),
 
             border_visibility: true,
             border_color: egui::Color32::LIGHT_GRAY,
