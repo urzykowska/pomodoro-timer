@@ -69,8 +69,9 @@ impl Default for ElementStyle {
 
             background: BackgroundStyle::default(),
 
-            margin: FourSides {20.0, 20.0, 20.0, 20.0},
-            
+            margin: FourSides { left: 4.0, right: 4.0, top: 4.0, bottom: 4.0 },
+            padding: FourSides { left: 8.0, right: 8.0, top: 8.0, bottom: 8.0 }
+
         }
     }
 }
