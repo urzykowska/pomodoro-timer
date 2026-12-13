@@ -34,7 +34,7 @@ pub struct FourSides {
 #[derive(Clone, Serialize, Deserialize)]
 pub enum BackgroundStyle{
     Color(egui::Color32),
-    Image(String), // path to image
+    Image{ path: String }, // path to image
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
