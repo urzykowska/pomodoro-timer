@@ -6,7 +6,6 @@ pub enum FontChoice{
     Monospace,
 }
 
-// todo!() more fonts
 impl FontChoice {
     pub fn family(self) -> egui::FontFamily {
         match self {
@@ -22,13 +21,30 @@ impl FontChoice {
     }
 }
 
+pub struct 
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
     pub font_size: f32,
     pub font: FontChoice,
     pub text_color: egui::Color32,
+
     pub background: egui::Color32,
+
+    pub margin_left: f32,
+    pub margin_top: f32,
+    pub margin_right: f32,
+    pub margin_bottom: f32,
+
+    pub padding_left: f32,
+    pub padding_top: f32,
+    pub padding_right: f32,
+    pub padding_bottom: f32,
+
+    pub border_visibility: bool,
+    pub border_color: egui::Color32,
+    pub border_thickness: u32,
+    pub border_roundness: u32,
 }
 
 impl Default for ElementStyle {
