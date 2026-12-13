@@ -44,7 +44,8 @@ pub struct ElementStyle {
     pub border_visibility: bool,
     pub border_color: egui::Color32,
     pub border_thickness: f32,
-    pub border_roundness: f32,
+    
+    pub corner_radius: f32,
 }
 
 impl Default for ElementStyle {
