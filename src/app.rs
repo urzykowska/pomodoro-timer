@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use crate::settings{ElementId, Styles};
+use crate::settings::{ElementId, Styles};
 use crate::timer::{Phase, Timer, TimerState};
 use crate::style::{ElementStyle, FontChoice};
 
