@@ -21,8 +21,7 @@ impl FontChoice {
     }
 }
 
-pub struct 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
     pub font_size: f32,
