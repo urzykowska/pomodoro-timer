@@ -153,9 +153,9 @@ impl Styles {
             ElementId::Phase => &mut self.phase,
             ElementId::Timer => &mut self.timer,
             ElementId::Blocks => &mut self.blocks,
-            ElementId::MainButton | ElementId::ResetButton | ElementId::SkipButton => {
-                &mut self.buttons
-            }
+            ElementId::MainButton => &mut self.main_botton,
+            ElementId::ResetButton => &mut self.reset_button,
+            ElementId::SkipButton => &mut self.skip_button,
         }
     }
 }
