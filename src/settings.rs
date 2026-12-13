@@ -65,7 +65,7 @@ pub struct Styles {
     pub phase: ElementStyle,
     pub timer: ElementStyle,
     pub blocks: ElementStyle,
-    pub main_botton: ElementStyle,
+    pub main_button: ElementStyle,
     pub reset_button: ElementStyle,
     pub skip_button: ElementStyle,
 }
