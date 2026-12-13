@@ -33,3 +33,4 @@ impl Settings {
         Duration::from_secs(minutes as u64 * 60)
     }
 }
+
