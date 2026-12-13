@@ -102,3 +102,12 @@ impl Styles {
         }
     }
 }
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ElementConfig {
+    pub style: ElementStyle,
+    /// Either the user's own text or the default one
+    pub label: Option<String>,
+}
+
