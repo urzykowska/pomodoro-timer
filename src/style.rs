@@ -122,7 +122,9 @@ pub struct Styles {
     pub phase: ElementStyle,
     pub timer: ElementStyle,
     pub blocks: ElementStyle,
-    pub buttons: ElementStyle,
+    pub main_botton: ElementStyle,
+    pub reset_button: ElementStyle,
+    pub skip_button: ElementId,
 }
 
 impl Default for Styles {
