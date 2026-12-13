@@ -21,6 +21,8 @@ impl FontChoice {
     }
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(default)]
 // margin, padding
 pub struct FourSides {
     pub left: f32,
@@ -44,7 +46,7 @@ pub struct ElementStyle {
     pub border_visibility: bool,
     pub border_color: egui::Color32,
     pub border_thickness: f32,
-    
+
     pub corner_radius: f32,
 }
 
