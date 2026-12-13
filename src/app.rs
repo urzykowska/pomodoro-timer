@@ -25,7 +25,7 @@ pub struct TemplateApp {
     editing: Option<ElementId> // which element's edit window is open
 }
 
-impl Default for TemplateApp {
+impl Default for PomodoroApp {
     fn default() -> Self {
         Self {
             label: "Hello World!".to_owned(),
