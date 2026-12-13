@@ -56,6 +56,7 @@ impl Default for BackgroundStyle {
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
+    pub txt: String,
     pub font_size: f32,
     pub font: FontChoice,
     pub text_color: egui::Color32,
