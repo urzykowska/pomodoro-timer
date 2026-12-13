@@ -43,7 +43,7 @@ impl Default for BackgroundStyle {
     }
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
     pub font_size: f32,
