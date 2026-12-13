@@ -74,8 +74,9 @@ impl Default for ElementStyle {
 
             border_visibility: true,
             border_color: egui::Color32::LIGHT_GRAY,
-            
+            border_thickness: 1.0,
 
+            corner_radius: 0.1,
         }
     }
 }
