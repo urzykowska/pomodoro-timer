@@ -28,7 +28,7 @@ pub struct TemplateApp {
 impl Default for TemplateApp {
     fn default() -> Self {
         Self {
-            label: "Hello World!".to_owned(),
+            label: "Pomodoro".to_owned(),
             show_settings: true,
             settings: Settings::default(),
 
