@@ -21,6 +21,14 @@ impl FontChoice {
     }
 }
 
+// margin, padding
+pub struct FourSides {
+    pub left: f32,
+    pub right: f32,
+    pub top: f32,
+    pub bottom: f32,
+}
+
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
@@ -30,15 +38,8 @@ pub struct ElementStyle {
 
     pub background: egui::Color32,
 
-    pub margin_left: f32,
-    pub margin_top: f32,
-    pub margin_right: f32,
-    pub margin_bottom: f32,
-
-    pub padding_left: f32,
-    pub padding_top: f32,
-    pub padding_right: f32,
-    pub padding_bottom: f32,
+    pub margin: FourSides,
+    pub padding: FourSides,
 
     pub border_visibility: bool,
     pub border_color: egui::Color32,
