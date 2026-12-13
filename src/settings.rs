@@ -112,7 +112,12 @@ pub struct ElementConfig {
 }
 
 impl ElementConfig {
+    /// Default label, given style
     pub fn with_style(style: ElementStyle) -> Self {
         Self { style: style, label: None }
+    }
+
+    pub fn label_or<'a>(&'a self, default: &'a str) -> &'a str {
+        self.label.as_deref().unwrap_or(default)
     }
 }
