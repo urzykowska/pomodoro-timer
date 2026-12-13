@@ -29,6 +29,18 @@ pub struct FourSides {
     pub bottom: f32,
 }
 
+impl FourSides {
+    // same value in each field 
+    pub fn all(value: f32) -> Self {
+        Self { left: value, right: value, top: value, bottom: value }
+    }
+
+    // symmetrical arrangement
+    pub fn symmetric(val_top_bottom: f32, val_right_left: f32) -> Self{
+        Self {left: val_right_left, right: val_right_left, top: val_top_bottom, bottom: val_top_bottom}
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 pub enum BackgroundStyle{
     Color(egui::Color32),
