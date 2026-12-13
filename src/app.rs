@@ -6,7 +6,7 @@ use crate::style::{ElementStyle, FontChoice};
 
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
-pub struct TemplateApp {
+pub struct PomodoroApp {
     label: String,
 
     #[serde(skip)]
