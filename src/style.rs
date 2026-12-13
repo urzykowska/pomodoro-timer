@@ -37,6 +37,12 @@ pub enum BackgroundStyle{
     Image{ path: String }, // path to image
 }
 
+impl Default for BackgroundStyle {
+    fn default() -> Self {
+        
+    }
+}
+
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ElementStyle {
