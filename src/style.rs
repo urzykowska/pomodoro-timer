@@ -21,7 +21,7 @@ impl FontChoice {
     }
 }
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 // margin, padding
 pub struct FourSides {
