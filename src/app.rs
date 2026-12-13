@@ -109,7 +109,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Buttons:
-            if scaled_element(ctx, ElementId::MainButton, self.customize, true, &mut self.styles.buttons, |ui, s| {
+            if scaled_element(ctx, ElementId::MainButton, self.customize, true, &mut self.styles.main_button, |ui, s| {
                 match self.timer.state {
                     TimerState::Idle => {
                         if ui.button(styled_text("Start", s)).clicked() {
@@ -132,7 +132,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 2: Reset
-            if scaled_element(ctx, ElementId::ResetButton, self.customize, false, &mut self.styles.buttons, |ui, s| {
+            if scaled_element(ctx, ElementId::ResetButton, self.customize, false, &mut self.styles.reset_button, |ui, s| {
                 if ui.button(styled_text("Reset", s)).clicked() {
                     self.timer.reset();
                 }
@@ -141,7 +141,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 3: Skip
-            if scaled_element(ctx, ElementId::SkipButton, self.customize, false, &mut self.styles.buttons, |ui, s| {
+            if scaled_element(ctx, ElementId::SkipButton, self.customize, false, &mut self.styles.skip_button, |ui, s| {
                 if ui.button(styled_text("Skip", s)).clicked() {
                     self.timer.skip(now, &self.settings);
                 }
@@ -237,7 +237,7 @@ fn background_color(background: &BackgroundStyle) -> egui::Color32 {
     }
 }
 
-fn element_window(title: &str, customize: bool, resizable: bool, ctx: &egui::Context, background: egui::Color32) -> egui::Window<'static> {
+fn element_window(title: &str, customize: bool, resizable: bool, background: egui::Color32) -> egui::Window<'static> {
     let frame = egui::Frame::NONE.fill(background);
 
     egui::Window::new(title)
@@ -259,7 +259,7 @@ fn scaled_element(
 ) -> bool {
     let mut double_clicked = false;
 
-    element_window(id.title(), customize, fit, ctx, background_color(&style.background)).show(ctx, |ui| {
+    element_window(id.title(), customize, fit, background_color(&style.background)).show(ctx, |ui| {
         let available = ui.available_size();
         // ElementStyle is no longer Copy, so take one explicit copy for drawing;
         // `style` itself is modified below (font scaling).
