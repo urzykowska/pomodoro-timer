@@ -83,7 +83,7 @@ impl Default for Styles {
                 ..Default::default()
             },
             blocks: ElementStyle::default(),
-            main_botton: ElementStyle::default(),
+            main_button: ElementStyle::default(),
             reset_button: ElementStyle::default(),
             skip_button: ElementStyle::default(),
         }
