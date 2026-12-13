@@ -36,7 +36,7 @@ impl FourSides {
     }
 
     /// symmetrical arrangement
-    pub fn symmetric(val_top_bottom: f32, val_right_left: f32) -> Self{
+    pub fn symmetric(val_right_left: f32, val_top_botton: f32) -> Self{
         Self {left: val_right_left, right: val_right_left, top: val_top_bottom, bottom: val_top_bottom}
     }
 }
