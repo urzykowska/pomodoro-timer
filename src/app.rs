@@ -28,7 +28,7 @@ pub struct PomodoroApp {
 impl Default for PomodoroApp {
     fn default() -> Self {
         Self {
-            label: "Hello World!".to_owned(),
+            label: "Pomodoro".to_owned(),
             show_settings: true,
             settings: Settings::default(),
 
