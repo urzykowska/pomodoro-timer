@@ -124,7 +124,7 @@ pub struct Styles {
     pub blocks: ElementStyle,
     pub main_botton: ElementStyle,
     pub reset_button: ElementStyle,
-    pub skip_button: ElementId,
+    pub skip_button: ElementSty
 }
 
 impl Default for Styles {
@@ -140,7 +140,9 @@ impl Default for Styles {
                 ..Default::default()
             },
             blocks: ElementStyle::default(),
-            buttons: ElementStyle::default(),
+            main_botton: ElementStyle::default(),
+            reset_button: ElementStyle::default(),
+            skip_button: ElementStyle::default(),
         }
     }
 }
