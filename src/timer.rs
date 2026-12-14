@@ -1,4 +1,4 @@
-use crate::settings::Settings;
+use crate::settings::{self, Settings};
 use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
@@ -20,6 +20,9 @@ pub struct Timer {
     pub phase: Phase,
     pub state: TimerState,
     pub completed_work_blocks: u32,
+    /// Current phase duration, used so that the user would
+    /// not be able to change phase duration during the phase
+    phase_duration: Duration,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -35,11 +38,13 @@ impl Timer {
            phase: Phase::Work, 
            state: TimerState::Idle, 
            completed_work_blocks: 0,
+           phase_duration: Duration::ZERO,
         }
     }
 
-    pub fn start(&mut self, now: Instant) {
+    pub fn start(&mut self, now: Instant, settings: &Settings) {
         if let TimerState::Idle = self.state {
+            self.phase_duration = settings.duration_for(self.phase);
             self.state = TimerState::Running {
                 started: now,
                 elapsed_before: Duration::ZERO,
