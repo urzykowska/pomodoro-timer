@@ -119,7 +119,7 @@ impl Timer {
 
     // how much time is left until the end of the phase
     pub fn remaining(&self, now: Instant, settings: &Settings) -> Duration {
-        settings.duration_for(self.phase).saturating_sub(self.elapsed(now))
+        settings.phase_duration(settings).saturating_sub(self.elapsed(now))
     }
 
     // function either returns finish_phase or none
