@@ -110,6 +110,13 @@ impl Timer {
         }
     }
 
+    pub fn phase_duration(&self, settings: &Settings) -> Duration {
+        match self.state {
+            TimerState::Idle => settings.duration_for(self.phase),
+            TimerState::Running { .. } | TimerState::Paused { .. } => self.phase_duration,
+        }
+    }
+
     // how much time is left until the end of the phase
     pub fn remaining(&self, now: Instant, settings: &Settings) -> Duration {
         settings.duration_for(self.phase).saturating_sub(self.elapsed(now))
