@@ -21,26 +21,6 @@ impl FontChoice {
     }
 }
 
-#[derive(Clone, Copy, Default, Serialize, Deserialize)]
-pub struct FourSides {
-    pub left: f32,
-    pub right: f32,
-    pub top: f32,
-    pub bottom: f32,
-}
-
-impl FourSides {
-    /// same value in each field 
-    pub fn all(value: f32) -> Self {
-        Self { left: value, right: value, top: value, bottom: value }
-    }
-
-    /// symmetrical arrangement
-    pub fn symmetric(val_right_left: f32, val_top_bottom: f32) -> Self{
-        Self {left: val_right_left, right: val_right_left, top: val_top_bottom, bottom: val_top_bottom}
-    }
-}
-
 #[derive(Clone, Serialize, Deserialize)]
 pub enum BackgroundStyle{
     Color( egui::Color32 ),
@@ -62,14 +42,14 @@ pub struct ElementStyle {
 
     pub background: BackgroundStyle,
 
-    pub margin: FourSides,
-    pub padding: FourSides,
+    pub margin: egui::Margin,
+    pub padding: egui::Margin,
 
     pub border_visibility: bool,
     pub border_color: egui::Color32,
     pub border_thickness: f32,
 
-    pub corner_radius: f32,
+    pub corner_radius: u8,
 }
 
 impl Default for ElementStyle {
@@ -81,14 +61,14 @@ impl Default for ElementStyle {
 
             background: BackgroundStyle::default(),
 
-            margin: FourSides::all(4.0),
-            padding: FourSides::all(8.0),
+            margin: egui::Margin::same(4),
+            padding: egui::Margin::same(8),
 
             border_visibility: true,
             border_color: egui::Color32::LIGHT_GRAY,
             border_thickness: 1.0,
 
-            corner_radius: 4.0,
+            corner_radius: 0,
         }
     }
 }
