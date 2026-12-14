@@ -50,6 +50,14 @@ impl TemplateApp {
             Default::default()
         }
     }
+
+    fn on_phase_finished(&mut self, ctx: &egui::Context, event: PhaseFinished) {
+        ctx.send_veiwport_cmd(egui::ViewportCommand::RequestUserAttention(
+            egui::UserAttentionType::Informational,
+        ));
+
+        let _ = event;
+    }
 }
 
 impl eframe::App for TemplateApp {
@@ -63,7 +71,7 @@ impl eframe::App for TemplateApp {
         if let Some(event) = self.timer.tick(now, &self.settings) {
             self.on_phase_finished(ctx, event);
         }
-        
+
         if matches!(self.timer.state, TimerState::Running { .. }) {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
