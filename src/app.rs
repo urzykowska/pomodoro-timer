@@ -60,6 +60,10 @@ impl eframe::App for TemplateApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let now = Instant::now();
 
+        if let Some(event) = self.timer.tick(now, &self.settings) {
+            self.on_phase_finished(ctx, event);
+        }
+        
         if matches!(self.timer.state, TimerState::Running { .. }) {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
