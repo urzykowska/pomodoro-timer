@@ -52,7 +52,7 @@ impl TemplateApp {
     }
 
     fn on_phase_finished(&mut self, ctx: &egui::Context, event: PhaseFinished) {
-        ctx.send_veiwport_cmd(egui::ViewportCommand::RequestUserAttention(
+        ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(
             egui::UserAttentionType::Informational,
         ));
 
