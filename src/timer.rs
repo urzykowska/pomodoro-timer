@@ -143,7 +143,7 @@ impl Timer {
         self.state = TimerState::Idle;
 
         if settings.auto_start_next {
-            self.start(now);
+            self.start(now, settings);
         }
 
         PhaseFinished {
