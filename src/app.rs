@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use crate::settings::{ElementId, Settings, Styles};
-use crate::style::{BackgroundStyle, ElementStyle, FontChoice};
+use crate::style::{BackgroundStyle, ElementStyle, FontChoice, FourSides};
 use crate::timer::{Phase, Timer, TimerState, PhaseFinished};
 
 #[derive(serde::Deserialize, serde::Serialize)]
@@ -200,6 +200,11 @@ impl eframe::App for TemplateApp {
                             }
                         }
                     });
+
+                    ui.horizontal(|ui| {
+                        ui.label("Margin");
+                    });
+
                 });
 
             if !open || !self.customize {
@@ -314,4 +319,30 @@ fn styled_text(text: impl Into<String>, s: &ElementStyle) -> egui::RichText {
         .size(s.font_size)
         .family(s.font.family())
         .color(s.text_color)
+}
+
+fn four_sides_editor(ui: &mut egui::Ui, label: &str, sides: &mut FourSides) -> bool {
+    let mut changed = false;
+
+    ui.horizontal(|ui| {
+        ui.label(label);
+
+        for (prefix, value) in [
+            ("L ", &mut sides.left),
+            ("T ", &mut sides.top),
+            ("R ", &mut sides.right),
+            ("B ", &mut sides.bottom),
+        ] {
+            changed |= ui
+                .add(
+                    egui::DragValue::new(value)
+                        .range(0.0..=127.0)
+                        .speed(0.5)
+                        .prefix(prefix),
+                )
+                .changed();
+        }
+    });
+
+    changed
 }
