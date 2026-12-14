@@ -204,6 +204,27 @@ impl eframe::App for TemplateApp {
                     margin_editor(ui, "Margin", &mut style.margin);
                     margin_editor(ui, "Padding", &mut style.padding);
 
+                    ui.separator();
+
+                    ui.checkbox(&mut style.border_visibility, "Border");
+
+                    // Colour and thickness only matter when the border is visible.
+                    ui.add_enabled_ui(style.border_visibility, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label("Border colour");
+                            ui.color_edit_button_srgba(&mut style.border_color);
+                        });
+
+                        ui.horizontal(|ui| {
+                            ui.label("Border thickness");
+                            ui.add(
+                                egui::DragValue::new(&mut style.border_thickness)
+                                    .range(0.0..=20.0)
+                                    .speed(0.1),
+                            );
+                        });
+                    });
+
                     ui.horizontal(|ui| {
                         ui.label("Corner radius");
                         ui.add(egui::DragValue::new(&mut style.corner_radius).range(0..=50));
@@ -297,6 +318,10 @@ fn scaled_element(
     let mut double_clicked = false;
 
     element_window(id.title(), customize, fit, style).show(ctx, |ui| {
+        // Never wrap text inside an element: "25:00" must stay on one line.
+        // The text extends past the available width instead.
+        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+
         let available = ui.available_size();
         // ElementStyle is no longer Copy, so take one explicit copy for drawing;
         // `style` itself is modified below (font scaling).
