@@ -199,17 +199,14 @@ impl eframe::App for TemplateApp {
                                 ui.label(format!("image: {path}"));
                             }
                         }
+                    });
 
+                    ui.horizontal(|ui| {
                         four_sides_editor(ui, "Margin", &mut style.margin);
+                    });
+
+                    ui.horizontal(|ui| {
                         four_sides_editor(ui, "Padding", &mut style.padding);
-                    });
-
-                    ui.horizontal(|ui| {
-                        four_sides_editor(ui, "Margin", &mut style.margin);
-                    });
-
-                    ui.horizontal(|ui| {
-                        
                     });
 
                 });
