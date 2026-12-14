@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use crate::settings::{ElementId, Settings, Styles};
-use crate::style::{BackgroundStyle, ElementStyle, FontChoice, FourSides};
+use crate::style::{BackgroundStyle, ElementStyle, FontChoice};
 use crate::timer::{Phase, Timer, TimerState, PhaseFinished};
 
 #[derive(serde::Deserialize, serde::Serialize)]
@@ -201,12 +201,12 @@ impl eframe::App for TemplateApp {
                         }
                     });
 
-                    ui.horizontal(|ui| {
-                        four_sides_editor(ui, "Margin", &mut style.margin);
-                    });
+                    margin_editor(ui, "Margin", &mut style.margin);
+                    margin_editor(ui, "Padding", &mut style.padding);
 
                     ui.horizontal(|ui| {
-                        four_sides_editor(ui, "Padding", &mut style.padding);
+                        ui.label("Corner radius");
+                        ui.add(egui::DragValue::new(&mut style.corner_radius).range(0..=50));
                     });
 
                 });
@@ -258,11 +258,27 @@ fn background_color(background: &BackgroundStyle) -> egui::Color32 {
     }
 }
 
-fn element_window(title: &str, customize: bool, resizable: bool, background: egui::Color32) -> egui::Window<'static> {
-    let frame = egui::Frame::NONE.fill(background);
+/// Builds the element's frame from its style:
+/// background, margin, padding, border and corner radius.
+fn element_frame(style: &ElementStyle) -> egui::Frame {
+    let stroke = if style.border_visibility {
+        egui::Stroke::new(style.border_thickness, style.border_color)
+    } else {
+        egui::Stroke::NONE
+    };
 
+    egui::Frame::NONE
+        .fill(background_color(&style.background))
+        .inner_margin(style.padding)
+        .outer_margin(style.margin)
+        .stroke(stroke)
+        .corner_radius(egui::CornerRadius::same(style.corner_radius))
+}
+
+/// Window that holds one element; the frame comes from the element's style.
+fn element_window(title: &str, customize: bool, resizable: bool, style: &ElementStyle) -> egui::Window<'static> {
     egui::Window::new(title)
-        .frame(frame)
+        .frame(element_frame(style))
         .movable(customize)
         .resizable(customize && resizable)
         .title_bar(customize)
@@ -280,7 +296,7 @@ fn scaled_element(
 ) -> bool {
     let mut double_clicked = false;
 
-    element_window(id.title(), customize, fit, background_color(&style.background)).show(ctx, |ui| {
+    element_window(id.title(), customize, fit, style).show(ctx, |ui| {
         let available = ui.available_size();
         // ElementStyle is no longer Copy, so take one explicit copy for drawing;
         // `style` itself is modified below (font scaling).
@@ -323,4 +339,27 @@ fn styled_text(text: impl Into<String>, s: &ElementStyle) -> egui::RichText {
         .size(s.font_size)
         .family(s.font.family())
         .color(s.text_color)
+}
+
+/// One row with four fields: left, top, right, bottom.
+/// Returns true if any value changed.
+fn margin_editor(ui: &mut egui::Ui, label: &str, margin: &mut egui::Margin) -> bool {
+    let mut changed = false;
+
+    ui.horizontal(|ui| {
+        ui.label(label);
+
+        for (prefix, value) in [
+            ("L ", &mut margin.left),
+            ("T ", &mut margin.top),
+            ("R ", &mut margin.right),
+            ("B ", &mut margin.bottom),
+        ] {
+            changed |= ui
+                .add(egui::DragValue::new(value).range(0..=127).prefix(prefix))
+                .changed();
+        }
+    });
+
+    changed
 }
