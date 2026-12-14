@@ -324,29 +324,3 @@ fn styled_text(text: impl Into<String>, s: &ElementStyle) -> egui::RichText {
         .family(s.font.family())
         .color(s.text_color)
 }
-
-fn four_sides_editor(ui: &mut egui::Ui, label: &str, sides: &mut FourSides) -> bool {
-    let mut changed = false;
-
-    ui.horizontal(|ui| {
-        ui.label(label);
-
-        for (prefix, value) in [
-            ("L ", &mut sides.left),
-            ("T ", &mut sides.top),
-            ("R ", &mut sides.right),
-            ("B ", &mut sides.bottom),
-        ] {
-            changed |= ui
-                .add(
-                    egui::DragValue::new(value)
-                        .range(0.0..=127.0)
-                        .speed(0.5)
-                        .prefix(prefix),
-                )
-                .changed();
-        }
-    });
-
-    changed
-}
