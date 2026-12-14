@@ -125,7 +125,7 @@ impl eframe::App for TemplateApp {
                 match self.timer.state {
                     TimerState::Idle => {
                         if ui.button(styled_text("Start", s)).clicked() {
-                            self.timer.start(now);
+                            self.timer.start(now, &self.settings);
                         }
                     }
                     TimerState::Running { .. } => {
