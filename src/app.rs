@@ -40,6 +40,7 @@ impl Default for TemplateApp {
             editing: None,
 
             customize: false,
+            #[serde(skip)]
             editing_background: false,
         }
     }
