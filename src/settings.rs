@@ -68,6 +68,7 @@ pub struct Styles {
     pub main_button: ElementStyle,
     pub reset_button: ElementStyle,
     pub skip_button: ElementStyle,
+    pub app_background: BackgroundStyle,
 }
 
 impl Default for Styles {
@@ -86,6 +87,7 @@ impl Default for Styles {
             main_button: ElementStyle::default(),
             reset_button: ElementStyle::default(),
             skip_button: ElementStyle::default(),
+            app_background: BackgroundStyle::default(),
         }
     }
 }
