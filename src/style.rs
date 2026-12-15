@@ -71,6 +71,7 @@ impl Default for ElementStyle {
             border_thickness: 1.0,
 
             corner_radius: 0,
+            pos: 0,
         }
     }
 }
