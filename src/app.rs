@@ -431,9 +431,12 @@ fn element_frame(style: &ElementStyle) -> egui::Frame {
 }
 
 /// Window that holds one element; the frame comes from the element's style.
-fn element_window(title: &str, customize: bool, resizable: bool, style: &ElementStyle) -> egui::Window<'static> {
+fn element_window(title: &str, customize: bool, resizable: bool, style: &ElementStyle, area: egui::Rect) -> egui::Window<'static> {
     egui::Window::new(title)
         .frame(element_frame(style))
+        // Keep elements inside the central panel, so they never cover
+        // the settings panel or the menu bar.
+        .constrain_to(area)
         // Positions always refer to the top-centre point of the element,
         // so centred layouts stay centred when the text width changes.
         .pivot(egui::Align2::CENTER_TOP)
@@ -459,7 +462,7 @@ fn scaled_element(
     let default = default_position(id, area);
     let pos = style.pos.unwrap_or(default);
 
-    let mut window = element_window(id.title(), customize, fit, style);
+    let mut window = element_window(id.title(), customize, fit, style, area);
     window = if customize {
         window.default_pos(pos) // can be dragged
     } else {
@@ -589,7 +592,7 @@ fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
             // Native "open file" dialog (Finder on macOS).
             if ui.button("Choose image…").clicked() {
                 if let Some(file) = rfd::FileDialog::new()
-                    .add_filter("Images", &["png", "jpg", "jpeg", "webp", "bmp", "gif"])
+                    .add_filter("Images", &["png", "jpg", "jpeg"])
                     .pick_file()
                 {
                     *path = file.display().to_string();
