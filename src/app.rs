@@ -163,19 +163,19 @@ impl eframe::App for TemplateApp {
 
             let remaining = self.timer.remaining(now, &self.settings);
 
-            if scaled_element(ctx, ElementId::Phase, self.customize, true, &mut self.styles.phase, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::Phase, self.customize, true, &mut self.styles.phase, |ui, s| {
                 ui.label(styled_text(phase_name, s));
             }) {
                 self.editing = Some(ElementId::Phase);
             }
 
-            if scaled_element(ctx, ElementId::Timer, self.customize, true, &mut self.styles.timer, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::Timer, self.customize, true, &mut self.styles.timer, |ui, s| {
                 ui.label(styled_text(format_mm_ss(remaining), s));
             }) {
                 self.editing = Some(ElementId::Timer);
             }
 
-            if scaled_element(ctx, ElementId::Blocks, self.customize, true, &mut self.styles.blocks, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::Blocks, self.customize, true, &mut self.styles.blocks, |ui, s| {
                 ui.label(styled_text(
                     format!("Blocks finished: {}", self.timer.completed_work_blocks),
                     s,
@@ -185,7 +185,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Buttons:
-            if scaled_element(ctx, ElementId::MainButton, self.customize, true, &mut self.styles.main_button, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::MainButton, self.customize, true, &mut self.styles.main_button, |ui, s| {
                 match self.timer.state {
                     TimerState::Idle => {
                         if ui.button(styled_text("Start", s)).clicked() {
@@ -208,7 +208,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 2: Reset
-            if scaled_element(ctx, ElementId::ResetButton, self.customize, true, &mut self.styles.reset_button, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::ResetButton, self.customize, true, &mut self.styles.reset_button, |ui, s| {
                 if ui.button(styled_text("Reset", s)).clicked() {
                     self.timer.reset();
                 }
@@ -217,7 +217,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 3: Skip
-            if scaled_element(ctx, ElementId::SkipButton, self.customize, true, &mut self.styles.skip_button, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::SkipButton, self.customize, true, &mut self.styles.skip_button, |ui, s| {
                 if ui.button(styled_text("Skip", s)).clicked() {
                     self.timer.skip(now, &self.settings);
                 }
@@ -358,6 +358,9 @@ fn element_frame(style: &ElementStyle) -> egui::Frame {
 fn element_window(title: &str, customize: bool, resizable: bool, style: &ElementStyle) -> egui::Window<'static> {
     egui::Window::new(title)
         .frame(element_frame(style))
+        // Positions always refer to the top-centre point of the element,
+        // so centred layouts stay centred when the text width changes.
+        .pivot(egui::Align2::CENTER_TOP)
         .movable(customize)
         .resizable(customize && resizable)
         .title_bar(customize)
@@ -367,6 +370,7 @@ fn element_window(title: &str, customize: bool, resizable: bool, style: &Element
 /// Returns true if it was double-clicked while customizing.
 fn scaled_element(
     ctx: &egui::Context,
+    area: egui::Rect,
     id: ElementId,
     customize: bool,
     fit: bool,
@@ -375,14 +379,16 @@ fn scaled_element(
 ) -> bool {
     let mut double_clicked = false;
 
+    // Saved position, or the default layout when the element was never moved.
+    let default = default_position(id, area);
+    let pos = style.pos.unwrap_or(default);
+
     let mut window = element_window(id.title(), customize, fit, style);
-    if let Some(pos) = style.pos {
-        window = if customize {
-            window.default_pos(pos) // można przeciągać
-        } else {
-            window.current_pos(pos) // układ zablokowany, zawsze dokładnie tu
-        };
-    }
+    window = if customize {
+        window.default_pos(pos) // can be dragged
+    } else {
+        window.current_pos(pos) // layout locked, always exactly here
+    };
 
     let shown = window.show(ctx, |ui| {
         // Never wrap text inside an element: "25:00" must stay on one line.
@@ -420,13 +426,37 @@ fn scaled_element(
         }
     });
 
+    // While customizing, remember the position once the element has been moved.
+    // Elements that were never moved keep `None` and follow the default layout,
+    // which re-centres itself when the app window is resized.
     if customize {
         if let Some(inner) = shown {
-            style.pos = Some(inner.response.rect.min);
+            let current = inner.response.rect.center_top();
+            if style.pos.is_some() || (current - default).length() > 1.0 {
+                style.pos = Some(current);
+            }
         }
     }
 
     double_clicked
+}
+
+/// Default layout: a centred column (phase, blocks, timer)
+/// with the three buttons in one row underneath.
+/// Returns the top-centre point of the element inside `area` (the central panel).
+fn default_position(id: ElementId, area: egui::Rect) -> egui::Pos2 {
+    let cx = area.center().x;
+    let top = area.top();
+    let at = |dx: f32, y: f32| egui::pos2(cx + dx, top + y);
+
+    match id {
+        ElementId::Phase => at(0.0, 20.0),
+        ElementId::Blocks => at(0.0, 75.0),
+        ElementId::Timer => at(0.0, 110.0),
+        ElementId::MainButton => at(-120.0, 215.0),
+        ElementId::SkipButton => at(0.0, 215.0),
+        ElementId::ResetButton => at(120.0, 215.0),
+    }
 }
 
 fn styled_text(text: impl Into<String>, s: &ElementStyle) -> egui::RichText {
