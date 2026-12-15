@@ -9,3 +9,4 @@ eframe = { version = "0.33", features = ["persistence"] }
 serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4.45", features = ["serde"] }
 egui_extras = { version = "0.33", features = ["all_loaders"] }
+rfd = "0.15"
