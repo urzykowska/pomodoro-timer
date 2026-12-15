@@ -40,7 +40,6 @@ impl Default for TemplateApp {
             editing: None,
 
             customize: false,
-            #[serde(skip)]
             editing_background: false,
         }
     }
@@ -121,7 +120,7 @@ impl eframe::App for TemplateApp {
                     self.editing_background = true;
                 }
             }
-            
+
             let phase_name = match self.timer.phase {
                 Phase::Work => "Work",
                 Phase::ShortBreak => "Short break",
