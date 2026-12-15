@@ -589,7 +589,7 @@ fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
             // Native "open file" dialog (Finder on macOS).
             if ui.button("Choose image…").clicked() {
                 if let Some(file) = rfd::FileDialog::new()
-                    .add_filter("Images", &["png", "jpg", "jpeg"])
+                    .add_filter("Images", &["png", "jpg", "jpeg", "webp", "bmp", "gif"])
                     .pick_file()
                 {
                     *path = file.display().to_string();
