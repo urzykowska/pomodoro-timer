@@ -320,6 +320,7 @@ fn scaled_element(
     add_contents: impl FnOnce(&mut egui::Ui, &ElementStyle),
 ) -> bool {
     let mut double_clicked = false;
+
     let mut window = element_window(id.title(), customize, fit, style);
     if let Some(pos) = style.pos {
         window = if customize {
