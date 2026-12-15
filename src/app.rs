@@ -107,6 +107,20 @@ impl eframe::App for TemplateApp {
         let panel_frame = egui::Frame::central_panel(&ctx.style()).fill(panel_fill);
 
         egui::CentralPanel::default().show(ctx, |ui| {
+            let panel_rect = ui.clip_rect();
+            
+            if let BackgroundStyle::image { path } = &self.styles.app_background {
+                if !path.is_empty() {
+                    egui::Image::new(format!("file://{path}")).paint_at(ui, panel_rect);
+                }
+            }
+
+            if self.customize {
+                let bg= ui.interact(panel_rect, ui.id().with("app_background"), egui::Sense::click());
+                if bg.double_clicked() {
+                    self.editing_background = true;
+                }
+            }
             let phase_name = match self.timer.phase {
                 Phase::Work => "Work",
                 Phase::ShortBreak => "Short break",
