@@ -108,7 +108,7 @@ impl eframe::App for TemplateApp {
         egui::CentralPanel::default().show(ctx, |ui| {
             let panel_rect = ui.clip_rect();
             
-            if let BackgroundStyle::image { path } = &self.styles.app_background {
+            if let BackgroundStyle::Image { path } = &self.styles.app_background {
                 if !path.is_empty() {
                     egui::Image::new(format!("file://{path}")).paint_at(ui, panel_rect);
                 }
@@ -212,7 +212,7 @@ impl eframe::App for TemplateApp {
                     self.editing_background = false;
                 }
             }
-            
+
             let mut open = true;
 
             egui::Window::new(format!("Edit: {}", id.title()))
