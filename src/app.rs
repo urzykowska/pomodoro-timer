@@ -61,6 +61,10 @@ impl TemplateApp {
 }
 
 impl eframe::App for TemplateApp {
+    fn persist_egui_memory(&self) -> bool {
+        false
+    }
+    
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         eframe::set_value(storage, eframe::APP_KEY, self);
     }
