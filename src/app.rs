@@ -197,6 +197,21 @@ impl eframe::App for TemplateApp {
         });
 
         if let Some(id) = self.editing {
+            if self.editing_background {
+                let mut open = true;
+
+                egui::Window::new("Edit: Background")
+                    .open(&mut open)
+                    .collapsible(false)
+                    .resizable(false)
+                    .show(ctx, |ui| {
+                        background_editor(ui, &mut self.styles.app_background);
+                    });
+
+                if !open || !self.customize {
+                    self.editing_background = false;
+                }
+            }
             let mut open = true;
 
             egui::Window::new(format!("Edit: {}", id.title()))
