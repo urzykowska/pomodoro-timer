@@ -99,13 +99,37 @@ impl eframe::App for TemplateApp {
             });
         });
 
+        // Side panels must be added before the CentralPanel.
+        if self.show_settings {
+            egui::SidePanel::right("settings")
+                .default_width(300.0)
+                .min_width(200.0)
+                .max_width(400.0)
+                .resizable(true)
+                .show(ctx, |ui| {
+                    ui.label("Settings");
+                    ui.label("Work");
+                    ui.add(egui::Slider::new(&mut self.settings.work_min, 1..=120));
+                    ui.label("Short break");
+                    ui.add(egui::Slider::new(&mut self.settings.short_break_min, 1..=120));
+                    ui.label("Long break");
+                    ui.add(egui::Slider::new(&mut self.settings.long_break_min, 1..=120));
+                    ui.label("Blocks before long break");
+                    ui.add(egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20));
+
+                    ui.separator();
+
+                    ui.checkbox(&mut self.customize, "customize");
+                });
+        }
+
         let panel_fill = match &self.styles.app_background {
             BackgroundStyle::Color(color) => *color,
             BackgroundStyle::Image { .. } => ctx.style().visuals.panel_fill,
         };
         let panel_frame = egui::Frame::central_panel(&ctx.style()).fill(panel_fill);
 
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().frame(panel_frame).show(ctx, |ui| {
             let panel_rect = ui.clip_rect();
             
             if let BackgroundStyle::Image { path } = &self.styles.app_background {
@@ -196,23 +220,24 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        if let Some(id) = self.editing {
-            if self.editing_background {
-                let mut open = true;
+        // Editor for the app background (opened by double-clicking empty space).
+        if self.editing_background {
+            let mut open = true;
 
-                egui::Window::new("Edit: Background")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .show(ctx, |ui| {
-                        background_editor(ui, &mut self.styles.app_background);
-                    });
+            egui::Window::new("Edit: Background")
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    background_editor(ui, &mut self.styles.app_background);
+                });
 
-                if !open || !self.customize {
-                    self.editing_background = false;
-                }
+            if !open || !self.customize {
+                self.editing_background = false;
             }
+        }
 
+        if let Some(id) = self.editing {
             let mut open = true;
 
             egui::Window::new(format!("Edit: {}", id.title()))
@@ -283,29 +308,6 @@ impl eframe::App for TemplateApp {
             }
         }
 
-        if self.show_settings {
-            egui::SidePanel::right("settings")
-                .default_width(300.0)
-                .min_width(200.0)
-                .max_width(400.0)
-                .resizable(true)
-                .show(ctx, |ui| {
-                    ui.label("Settings");
-                    ui.label("Work");
-                    ui.add(egui::Slider::new(&mut self.settings.work_min, 1..=120));
-                    ui.label("Short break");
-                    ui.add(egui::Slider::new(&mut self.settings.short_break_min, 1..=120));
-                    ui.label("Long break");
-                    ui.add(egui::Slider::new(&mut self.settings.long_break_min, 1..=120));
-                    ui.label("Blocks before long break");
-                    ui.add(egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20));
-
-                    ui.end_row();
-
-                    ui.checkbox(&mut self.customize, "customize");
-                    ui.end_row();
-                });
-        }
     }
 }
 
