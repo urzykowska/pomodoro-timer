@@ -137,76 +137,87 @@ impl eframe::App for TemplateApp {
             });
         });
 
-        // Side panels must be added before the CentralPanel.
+        // Settings: a floating window drawn on top of the timer elements.
+        // A local copy of the flag is used because the window's close button
+        // needs `&mut bool` while the contents need `&mut self`.
         if self.show_settings {
-            egui::SidePanel::right("settings")
-                .default_width(300.0)
-                .min_width(200.0)
-                .max_width(400.0)
-                .resizable(true)
+            let mut open = true;
+
+            egui::Window::new("Settings")
+                .open(&mut open)
+                .order(egui::Order::Foreground) // always above the elements
+                .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-10.0, 40.0))
+                .collapsible(false)
+                .resizable(false)
+                .default_width(260.0)
                 .show(ctx, |ui| {
-                    ui.label("Settings");
-                    ui.label("Work");
-                    ui.add(egui::Slider::new(&mut self.settings.work_min, 1..=120));
-                    ui.label("Short break");
-                    ui.add(egui::Slider::new(&mut self.settings.short_break_min, 1..=120));
-                    ui.label("Long break");
-                    ui.add(egui::Slider::new(&mut self.settings.long_break_min, 1..=120));
-                    ui.label("Blocks before long break");
-                    ui.add(egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20));
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        ui.label("Work");
+                        ui.add(egui::Slider::new(&mut self.settings.work_min, 1..=120));
+                        ui.label("Short break");
+                        ui.add(egui::Slider::new(&mut self.settings.short_break_min, 1..=120));
+                        ui.label("Long break");
+                        ui.add(egui::Slider::new(&mut self.settings.long_break_min, 1..=120));
+                        ui.label("Blocks before long break");
+                        ui.add(egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20));
 
-                    ui.separator();
+                        ui.separator();
 
-                    ui.checkbox(&mut self.customize, "customize");
+                        ui.checkbox(&mut self.customize, "customize");
 
-                    // Restore every appearance option (styles, layout, background) to defaults.
-                    if ui.button("Default").clicked() {
-                        self.apply_styles(ctx, Styles::default());
-                    }
-
-                    ui.separator();
-                    ui.label("Layouts");
-
-                    // Save the current appearance under a name.
-                    ui.horizontal(|ui| {
-                        ui.add(
-                            egui::TextEdit::singleline(&mut self.new_layout_name)
-                                .hint_text("Name")
-                                .desired_width(120.0),
-                        );
-
-                        let name = self.new_layout_name.trim().to_owned();
-                        if ui.add_enabled(!name.is_empty(), egui::Button::new("Save")).clicked() {
-                            self.save_layout(name);
-                            self.new_layout_name.clear();
+                        // Restore every appearance option (styles, layout, background) to defaults.
+                        if ui.button("Default").clicked() {
+                            self.apply_styles(ctx, Styles::default());
                         }
-                    });
 
-                    // List of saved layouts. The vector can't be changed while we
-                    // iterate over it, so remember the click and act after the loop.
-                    let mut to_load = None;
-                    let mut to_delete = None;
+                        ui.separator();
+                        ui.label("Layouts");
 
-                    for (i, layout) in self.saved_layouts.iter().enumerate() {
+                        // Save the current appearance under a name.
                         ui.horizontal(|ui| {
-                            ui.label(&layout.name);
-                            if ui.button("Load").clicked() {
-                                to_load = Some(i);
-                            }
-                            if ui.button("Delete").clicked() {
-                                to_delete = Some(i);
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.new_layout_name)
+                                    .hint_text("Name")
+                                    .desired_width(120.0),
+                            );
+
+                            let name = self.new_layout_name.trim().to_owned();
+                            if ui.add_enabled(!name.is_empty(), egui::Button::new("Save")).clicked() {
+                                self.save_layout(name);
+                                self.new_layout_name.clear();
                             }
                         });
-                    }
 
-                    if let Some(i) = to_load {
-                        let styles = self.saved_layouts[i].styles.clone();
-                        self.apply_styles(ctx, styles);
-                    }
-                    if let Some(i) = to_delete {
-                        self.saved_layouts.remove(i);
-                    }
+                        // List of saved layouts. The vector can't be changed while we
+                        // iterate over it, so remember the click and act after the loop.
+                        let mut to_load = None;
+                        let mut to_delete = None;
+
+                        for (i, layout) in self.saved_layouts.iter().enumerate() {
+                            ui.horizontal(|ui| {
+                                ui.label(&layout.name);
+                                if ui.button("Load").clicked() {
+                                    to_load = Some(i);
+                                }
+                                if ui.button("Delete").clicked() {
+                                    to_delete = Some(i);
+                                }
+                            });
+                        }
+
+                        if let Some(i) = to_load {
+                            let styles = self.saved_layouts[i].styles.clone();
+                            self.apply_styles(ctx, styles);
+                        }
+                        if let Some(i) = to_delete {
+                            self.saved_layouts.remove(i);
+                        }
+                    });
                 });
+
+            if !open {
+                self.show_settings = false;
+            }
         }
 
         let panel_fill = match &self.styles.app_background {
