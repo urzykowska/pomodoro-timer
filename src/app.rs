@@ -198,7 +198,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 2: Reset
-            if scaled_element(ctx, ElementId::ResetButton, self.customize, false, &mut self.styles.reset_button, |ui, s| {
+            if scaled_element(ctx, ElementId::ResetButton, self.customize, true, &mut self.styles.reset_button, |ui, s| {
                 if ui.button(styled_text("Reset", s)).clicked() {
                     self.timer.reset();
                 }
@@ -207,7 +207,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 3: Skip
-            if scaled_element(ctx, ElementId::SkipButton, self.customize, false, &mut self.styles.skip_button, |ui, s| {
+            if scaled_element(ctx, ElementId::SkipButton, self.customize, true, &mut self.styles.skip_button, |ui, s| {
                 if ui.button(styled_text("Skip", s)).clicked() {
                     self.timer.skip(now, &self.settings);
                 }
