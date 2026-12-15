@@ -445,6 +445,17 @@ fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
     });
 
     match background {
-        
+        BackgroundStyle::Color(color) => {
+            ui.horizontal(|ui| {
+                ui.label("Colour");
+                ui.color_edit_button_srgba(color);
+            });
+        }
+        BackgroundStyle::Image { path } => {
+            ui.horizontal(|ui| {
+                ui.label("Path");
+                ui.text_edit_singleline(path);
+            });
+        }
     }
 }
