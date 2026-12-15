@@ -434,8 +434,17 @@ fn margin_editor(ui: &mut egui::Ui, label: &str, margin: &mut egui::Margin) -> b
 fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
     let is_image = matches!(background, BackgroundStyle::Image { .. });
 
-    ui.horizontal(|ui {
+    ui.horizontal(|ui| {
         ui.label("Type");
-        
+        if ui.selectable_label(!is_image, "Colour").clicked() && is_image {
+            *background = BackgroundStyle::Color(egui::Color32::from_gray(27));
+        }
+        if ui.selectable_label(is_image, "Image").clicked() && !is_image {
+            *background = BackgroundStyle::Image { path: String::new() };
+        }
     });
+
+    match background {
+        
+    }
 }
