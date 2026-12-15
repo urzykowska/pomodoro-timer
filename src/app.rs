@@ -23,6 +23,9 @@ pub struct TemplateApp {
 
     #[serde(skip)]
     editing: Option<ElementId>, // which element's edit window is open
+
+    #[serde(skip)]
+    editing_background: bool,
 }
 
 impl Default for TemplateApp {
