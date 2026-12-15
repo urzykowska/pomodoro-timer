@@ -66,7 +66,7 @@ impl Default for ElementStyle {
             margin: egui::Margin::same(4),
             padding: egui::Margin::same(8),
 
-            border_visibility: true,
+            border_visibility: false,
             border_color: egui::Color32::LIGHT_GRAY,
             border_thickness: 1.0,
 
