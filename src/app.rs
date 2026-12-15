@@ -430,3 +430,11 @@ fn margin_editor(ui: &mut egui::Ui, label: &str, margin: &mut egui::Margin) -> b
 
     changed
 }
+
+fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
+    let is_image = matches!(background, BackgroundStyle::Image { .. });
+
+    ui.horizontal(|ui {
+
+    });
+}
