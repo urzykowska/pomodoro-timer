@@ -50,6 +50,8 @@ pub struct ElementStyle {
     pub border_thickness: f32,
 
     pub corner_radius: u8,
+
+    pub pos: Option<egui::Pos2>,
 }
 
 impl Default for ElementStyle {
