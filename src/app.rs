@@ -328,15 +328,12 @@ fn scaled_element(
             window.current_pos(pos) // układ zablokowany, zawsze dokładnie tu
         };
     }
-    
-    element_window(id.title(), customize, fit, style).show(ctx, |ui| {
+
+    let shown = window.show(ctx, |ui| {
         // Never wrap text inside an element: "25:00" must stay on one line.
-        // The text extends past the available width instead.
         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
 
         let available = ui.available_size();
-        // ElementStyle is no longer Copy, so take one explicit copy for drawing;
-        // `style` itself is modified below (font scaling).
         let current = style.clone();
         let size = current.font_size;
 
@@ -367,6 +364,12 @@ fn scaled_element(
             }
         }
     });
+
+    if customize {
+        if let Some(inner) = shown {
+            style.pos = Some(inner.response.rect.min);
+        }
+    }
 
     double_clicked
 }
