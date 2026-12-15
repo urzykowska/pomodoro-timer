@@ -435,6 +435,7 @@ fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
     let is_image = matches!(background, BackgroundStyle::Image { .. });
 
     ui.horizontal(|ui {
-
+        ui.label("Type");
+        
     });
 }
