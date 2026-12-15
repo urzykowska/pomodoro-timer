@@ -100,6 +100,12 @@ impl eframe::App for TemplateApp {
             });
         });
 
+        let panel_fill = match &self.styles.app_background {
+            BackgroundStyle::Color(collor) => *color,
+            BackgroundStyle::Image { .. } => ctx.style().visuals.panel_fill,
+        };
+        let panel_frame = egui::Frame::central_panel(&ctx.style()).fill(panel_fill);
+        
         egui::CentralPanel::default().show(ctx, |ui| {
             let phase_name = match self.timer.phase {
                 Phase::Work => "Work",
