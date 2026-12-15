@@ -4,6 +4,13 @@ use crate::settings::{ElementId, Settings, Styles};
 use crate::style::{BackgroundStyle, ElementStyle, FontChoice};
 use crate::timer::{Phase, Timer, TimerState, PhaseFinished};
 
+/// A named snapshot of the whole appearance (styles, positions, background).
+#[derive(Clone, serde::Deserialize, serde::Serialize)]
+pub struct SavedLayout {
+    pub name: String,
+    pub styles: Styles,
+}
+
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct TemplateApp {
@@ -26,6 +33,13 @@ pub struct TemplateApp {
 
     #[serde(skip)]
     editing_background: bool,
+
+    /// Layouts saved by the user (kept between runs).
+    saved_layouts: Vec<SavedLayout>,
+
+    /// Text typed into the "layout name" field.
+    #[serde(skip)]
+    new_layout_name: String,
 }
 
 impl Default for TemplateApp {
@@ -41,6 +55,9 @@ impl Default for TemplateApp {
 
             customize: false,
             editing_background: false,
+
+            saved_layouts: Vec::new(),
+            new_layout_name: String::new(),
         }
     }
 }
@@ -53,6 +70,27 @@ impl TemplateApp {
             eframe::get_value(storage, eframe::APP_KEY).unwrap_or_default()
         } else {
             Default::default()
+        }
+    }
+
+    /// Replaces the whole appearance and moves the windows to the new positions.
+    fn apply_styles(&mut self, ctx: &egui::Context, styles: Styles) {
+        self.styles = styles;
+        self.editing = None;
+        self.editing_background = false;
+        // egui remembers window positions during the session;
+        // forget them so the windows jump to the new layout.
+        ctx.memory_mut(|m| m.reset_areas());
+    }
+
+    /// Saves the current appearance under `name`; an existing layout with the same name is overwritten.
+    fn save_layout(&mut self, name: String) {
+        let layout = SavedLayout { name, styles: self.styles.clone() };
+
+        if let Some(existing) = self.saved_layouts.iter_mut().find(|l| l.name == layout.name) {
+            *existing = layout;
+        } else {
+            self.saved_layouts.push(layout);
         }
     }
 
@@ -123,12 +161,50 @@ impl eframe::App for TemplateApp {
 
                     // Restore every appearance option (styles, layout, background) to defaults.
                     if ui.button("Default").clicked() {
-                        self.styles = Styles::default();
-                        self.editing = None;
-                        self.editing_background = false;
-                        // egui remembers window positions during the session;
-                        // forget them so the windows jump to the default layout.
-                        ctx.memory_mut(|m| m.reset_areas());
+                        self.apply_styles(ctx, Styles::default());
+                    }
+
+                    ui.separator();
+                    ui.label("Layouts");
+
+                    // Save the current appearance under a name.
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.new_layout_name)
+                                .hint_text("Name")
+                                .desired_width(120.0),
+                        );
+
+                        let name = self.new_layout_name.trim().to_owned();
+                        if ui.add_enabled(!name.is_empty(), egui::Button::new("Save")).clicked() {
+                            self.save_layout(name);
+                            self.new_layout_name.clear();
+                        }
+                    });
+
+                    // List of saved layouts. The vector can't be changed while we
+                    // iterate over it, so remember the click and act after the loop.
+                    let mut to_load = None;
+                    let mut to_delete = None;
+
+                    for (i, layout) in self.saved_layouts.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            ui.label(&layout.name);
+                            if ui.button("Load").clicked() {
+                                to_load = Some(i);
+                            }
+                            if ui.button("Delete").clicked() {
+                                to_delete = Some(i);
+                            }
+                        });
+                    }
+
+                    if let Some(i) = to_load {
+                        let styles = self.saved_layouts[i].styles.clone();
+                        self.apply_styles(ctx, styles);
+                    }
+                    if let Some(i) = to_delete {
+                        self.saved_layouts.remove(i);
                     }
                 });
         }
