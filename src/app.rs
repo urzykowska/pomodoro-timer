@@ -470,20 +470,15 @@ fn background_editor(ui: &mut egui::Ui, background: &mut BackgroundStyle) {
             });
         }
         BackgroundStyle::Image { path } => {
-            ui.horizontal(|ui| {
-                ui.label("Path");
-                ui.text_edit_singleline(path);
-
-                // Native "open file" dialog (Finder on macOS).
-                if ui.button("Browse…").clicked() {
-                    if let Some(file) = rfd::FileDialog::new()
-                        .add_filter("Images", &["png", "jpg", "jpeg"])
-                        .pick_file()
-                    {
-                        *path = file.display().to_string();
-                    }
+            // Native "open file" dialog (Finder on macOS).
+            if ui.button("Choose image…").clicked() {
+                if let Some(file) = rfd::FileDialog::new()
+                    .add_filter("Images", &["png", "jpg", "jpeg"])
+                    .pick_file()
+                {
+                    *path = file.display().to_string();
                 }
-            });
+            }
         }
     }
 }
