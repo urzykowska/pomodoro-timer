@@ -64,7 +64,7 @@ impl eframe::App for TemplateApp {
     fn persist_egui_memory(&self) -> bool {
         false
     }
-    
+
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         eframe::set_value(storage, eframe::APP_KEY, self);
     }
@@ -320,7 +320,15 @@ fn scaled_element(
     add_contents: impl FnOnce(&mut egui::Ui, &ElementStyle),
 ) -> bool {
     let mut double_clicked = false;
-
+    let mut window = element_window(id.title(), customize, fit, style);
+    if let Some(pos) = style.pos {
+        window = if customize {
+            window.default_pos(pos) // można przeciągać
+        } else {
+            window.current_pos(pos) // układ zablokowany, zawsze dokładnie tu
+        };
+    }
+    
     element_window(id.title(), customize, fit, style).show(ctx, |ui| {
         // Never wrap text inside an element: "25:00" must stay on one line.
         // The text extends past the available width instead.
