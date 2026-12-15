@@ -212,6 +212,7 @@ impl eframe::App for TemplateApp {
                     self.editing_background = false;
                 }
             }
+            
             let mut open = true;
 
             egui::Window::new(format!("Edit: {}", id.title()))
