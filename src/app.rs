@@ -120,6 +120,16 @@ impl eframe::App for TemplateApp {
                     ui.separator();
 
                     ui.checkbox(&mut self.customize, "customize");
+
+                    // Restore every appearance option (styles, layout, background) to defaults.
+                    if ui.button("Default").clicked() {
+                        self.styles = Styles::default();
+                        self.editing = None;
+                        self.editing_background = false;
+                        // egui remembers window positions during the session;
+                        // forget them so the windows jump to the default layout.
+                        ctx.memory_mut(|m| m.reset_areas());
+                    }
                 });
         }
 
