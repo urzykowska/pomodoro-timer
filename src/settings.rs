@@ -1,7 +1,7 @@
 use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use crate::timer::Phase;
-use crate::style::{ElementStyle, FontChoice};
+use crate::style::{ElementStyle, FontChoicem BackgroundStyle};
 
 #[derive(Serialize, Deserialize)]
 pub struct Settings {
