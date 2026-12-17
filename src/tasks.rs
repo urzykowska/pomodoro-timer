@@ -81,7 +81,13 @@ impl TaskList {
     }
 
     pub fn toggle_done(&mut self, id: u64) -> bool {
-
+        match self.tasks.iter().find(|t| t.id == id) {
+            Some(task) => {
+                let done = !task.done;
+                self.set_done(id, done)
+            }
+            None => false,
+        }
     }
 
     pub fn clear_done(&mut self) -> usize {
