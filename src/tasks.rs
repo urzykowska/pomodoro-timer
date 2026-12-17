@@ -42,7 +42,23 @@ impl TaskList {
     }
 
     pub fn add(&mut self, title: &str) -> Option<u64>{
+        let title = title.trim();
+        if title.is_empty() {
+            return None;
+        }
 
+        let id = self.next_id;
+        self.next_id += 1;
+
+        self.tasks.push(Task {
+            id,
+            title: title.to_owned(),
+            done: false,
+            created_at: Local::now(),
+            completed_at: None,
+        })
+
+        Some(id)
     }
 
     pub fn remove(&mut self, id: u64) -> bool {
