@@ -56,7 +56,7 @@ impl TaskList {
             done: false,
             created_at: Local::now(),
             completed_at: None,
-        })
+        });
 
         Some(id)
     }
