@@ -116,6 +116,26 @@ impl TaskList {
         Ok(list)
     }
 
+    pub fn load_or_backup(path: &Path) -> (Self, Option<String>) {
+        match Self::load(path) {
+            Ok(list) => (list, None),
+            Err(e) => {
+                let backup = backup_path(path);
+                let moved = fs::rename(path, &backup).is_ok();
+                let message = if moved {
+                    format!(
+                        "Could not read {} ({e}). It was moved to {} and a new list was started.",
+                        path.display(),
+                        backup.display()
+                    )
+                } else {
+                    format!("Coudl not read {} ({e}). Starting with an empty list", path.display())
+                };
+                (Self::new(), Some(message))
+            }
+        }
+    }
+    
     pub fn save(&self, path: &Path) -> io::Result<()> {
         let json = serde_json::to_string_pretty(self).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
         let tmp = tmp_path(path);
