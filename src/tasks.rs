@@ -62,11 +62,13 @@ impl TaskList {
     }
 
     pub fn remove(&mut self, id: u64) -> bool {
-
+        let before = self.tasks.len();
+        self.tasks.retain(|t| t.id != id);
+        self.tasks.len() != before
     }
 
     pub fn set_done(&mut self, id: u64, done: bool) -> bool {
-
+        
     }
 
     pub fn toggle_done(&mut self, id: u64) -> bool {
