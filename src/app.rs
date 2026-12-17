@@ -181,6 +181,11 @@ impl eframe::App for TemplateApp {
             });
         });
 
+        if self.show_tasks {
+            let mut open = true;
+            let start = ctx.available_rect().left_top() + egui::vec2(10.0, 10.0);
+
+        }
         // Settings: a floating window drawn on top of the timer elements.
         // A local copy of the flag is used because the window's close button
         // needs `&mut bool` while the contents need `&mut self`.
