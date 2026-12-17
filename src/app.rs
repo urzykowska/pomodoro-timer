@@ -172,6 +172,12 @@ impl eframe::App for TemplateApp {
                 if ui.button("Settings").clicked() {
                     self.show_settings = !self.show_settings;
                 }
+
+                ui.add_space(16.0);
+
+                if ui.button("Tasks").clicked() {
+                    self.show_tasks = !self.show_tasks;
+                }
             });
         });
 
