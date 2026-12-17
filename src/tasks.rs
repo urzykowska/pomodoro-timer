@@ -1,4 +1,7 @@
+use std::{fs, io};
+
 use chrono::{DateTime, Local};
+use egui::Event::Text;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -97,7 +100,19 @@ impl TaskList {
         before - self.tasks.len()
     }
 
+    /// Loads the list from a JSON file
+    pub fn load(path: &Path) -> io::Result<Self> {
+        let text = match fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Self::new()),
+            Err(e) => return Err(e),
+        };
+        let mut list: TaskList = serde_json::from_str(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        list.repair_next_id();
+        Ok(list)
+    }
 
-
-
+    fn repair_next_id(&mut self) {
+        
+    }
 }
