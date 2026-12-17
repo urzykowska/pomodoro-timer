@@ -68,7 +68,16 @@ impl TaskList {
     }
 
     pub fn set_done(&mut self, id: u64, done: bool) -> bool {
-        
+        match self.tasks.iter_mut().find(|t| t.id == id) {
+            Some(task) => {
+                if task.done != done {
+                    task.done = done;
+                    task.completed_at = if done {Some(Local::now())} else { None };
+                }
+                true
+            }
+            None => false,
+        }
     }
 
     pub fn toggle_done(&mut self, id: u64) -> bool {
