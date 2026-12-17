@@ -7,6 +7,7 @@ pub struct Task {
     pub title: String,
     pub done: bool,
     pub created_at: DateTime<Local>,
+    #[serde(default)]
     pub completed_at: Option<DateTime<Local>>,
 }
 
