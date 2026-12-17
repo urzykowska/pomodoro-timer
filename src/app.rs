@@ -22,6 +22,15 @@ pub struct TemplateApp {
     settings: Settings,
 
     #[serde(skip)]
+    show_tasks: bool,
+    #[serde(skip)]
+    tasks: TaskList,
+    #[serde(skip)]
+    new_task_title: String,
+    #[serde(skip)]
+    task_error: Option<String>,
+    
+    #[serde(skip)]
     timer: Timer,
 
     #[serde(skip)]
