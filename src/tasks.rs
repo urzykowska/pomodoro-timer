@@ -114,6 +114,9 @@ impl TaskList {
     }
 
     fn repair_next_id(&mut self) {
-
+        let max_id = self.tasks.iter().map(|t| t.id).max();
+        if let Some(max_id) = max_id {
+            self.next_id = self.next_id.max(max_id + 1);
+        }
     }
 }
