@@ -198,6 +198,7 @@ impl eframe::App for TemplateApp {
                         let field = ui.add(
                             egui::TextEdit::singleline(&mut self.new_task_title).hint_text("New task").desired_width(190.0),
                         );
+                        let enter = field.lost_focus() && ui,input(|i| i.key_pressed(egui::Key::Enter));
                     }) 
                 }
         }
