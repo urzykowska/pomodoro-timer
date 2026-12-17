@@ -1,4 +1,5 @@
 use std::time::{Duration, Instant};
+use std::path::Path;
 
 use crate::settings::{ElementId, Settings, Styles};
 use crate::style::{BackgroundStyle, ElementStyle, FontChoice};
@@ -109,7 +110,7 @@ impl TemplateApp {
             .err()
             .map(|e| format!("Could not save tasks: {e}"));
     }
-    
+
     /// Replaces the whole appearance and moves the windows to the new positions.
     fn apply_styles(&mut self, ctx: &egui::Context, styles: Styles) {
         self.styles = styles;
