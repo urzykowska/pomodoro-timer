@@ -183,23 +183,7 @@ impl eframe::App for TemplateApp {
 
         if self.show_tasks {
             let mut open = true;
-            let start = ctx.available_rect().left_top() + egui::vec2(10.0, 10.0);
-            
-            egui::Window::new("Tasks")
-                .open(&mut open)
-                .order(egui::Order::Foreground) // always above the elements
-                .pivot(egui::Align2::LEFT_TOP)
-                .default_pos(start)
-                .movable(true)
-                .collapsible(false)
-                .resizable(false)
-                .default_width(260.0)
-                .show(ctx, |ui| {
-
-                }
-            }
-        }
-
+            let start = ctx.available_rect().right_top() + egui::vec2(-10.0, 10.0);
 
         }
         // Settings: a floating window drawn on top of the timer elements.
