@@ -9,3 +9,9 @@ pub struct Task {
     pub created_at: DateTime<Local>,
     pub completed_at: Option<DateTime<Local>>,
 }
+
+pub struct TaskList {
+    tasks: Vec<Task>,
+    next_id: u64,
+}
+
