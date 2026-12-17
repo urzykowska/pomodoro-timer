@@ -29,7 +29,7 @@ pub struct TemplateApp {
     new_task_title: String,
     #[serde(skip)]
     task_error: Option<String>,
-    
+
     #[serde(skip)]
     timer: Timer,
 
@@ -64,6 +64,12 @@ impl Default for TemplateApp {
             show_settings: true,
             settings: Settings::default(),
 
+            show_tasks: false,
+            tasks: TaskList::new(),
+            new_task_title: String::new(),
+            task_error: None,
+            settings: Settings::default(),
+            
             timer: Timer::new(),
             styles: Styles::default(),
             editing: None,
