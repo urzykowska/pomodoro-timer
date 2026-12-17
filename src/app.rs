@@ -383,6 +383,11 @@ impl eframe::App for TemplateApp {
                         });
 
                     ui.horizontal(|ui| {
+                        ui.label("Font size");
+                        ui.add(egui::DragValue::new(&mut style.font_size).range(8.0..=400.0).speed(0.5));
+                    });
+
+                    ui.horizontal(|ui| {
                         ui.label("Text colour");
                         ui.color_edit_button_srgba(&mut style.text_color);
                     });
@@ -473,7 +478,7 @@ fn element_frame(style: &ElementStyle) -> egui::Frame {
 }
 
 /// Window that holds one element; the frame comes from the element's style.
-fn element_window(title: &str, customize: bool, resizable: bool, style: &ElementStyle, area: egui::Rect) -> egui::Window<'static> {
+fn element_window(title: &str, customize: bool, style: &ElementStyle, area: egui::Rect) -> egui::Window<'static> {
     egui::Window::new(title)
         .frame(element_frame(style))
         // Keep elements inside the central panel, so they never cover
@@ -483,7 +488,11 @@ fn element_window(title: &str, customize: bool, resizable: bool, style: &Element
         // so centred layouts stay centred when the text width changes.
         .pivot(egui::Align2::CENTER_TOP)
         .movable(customize)
-        .resizable(customize && resizable)
+        // Never resizable: the window always fits its content exactly, so the
+        // background follows padding, margin and font size. (A resizable window
+        // remembers its own size and the background stopped matching the content.)
+        // Font scaling is done with our own handle in `scaled_element`.
+        .resizable(false)
         // No title bar: showing it in customize mode made every element taller
         // and shifted the layout. Elements are dragged by their body instead.
         .title_bar(false)
@@ -511,7 +520,7 @@ fn scaled_element(
     // Otherwise we place it exactly at the saved (possibly snapped) position.
     let pointer_down = ctx.input(|i| i.pointer.any_down());
 
-    let mut window = element_window(id.title(), customize, fit, style, area);
+    let mut window = element_window(id.title(), customize, style, area);
     window = if customize && pointer_down {
         window.default_pos(pos) // can be dragged
     } else {
@@ -522,7 +531,6 @@ fn scaled_element(
         // Never wrap text inside an element: "25:00" must stay on one line.
         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
 
-        let available = ui.available_size();
         let current = style.clone();
         let size = current.font_size;
 
@@ -537,21 +545,41 @@ fn scaled_element(
             }
         }
 
+        // Scale handle: drag the small corner at the bottom-right of the content
+        // to make the text bigger or smaller.
         if customize && fit {
-            let key = ui.id().with("last_width");
-            let last_width: Option<f32> = ui.data(|d| d.get_temp(key));
-            ui.data_mut(|d| d.insert_temp(key, available.x));
+            let handle_size = 12.0;
+            let handle_rect = egui::Rect::from_min_max(
+                used.right_bottom() - egui::vec2(handle_size, handle_size),
+                used.right_bottom(),
+            );
 
-            let dragging = ctx.input(|i| i.pointer.primary_down());
+            let handle = ui
+                .interact(handle_rect, ui.id().with("scale"), egui::Sense::drag())
+                .on_hover_cursor(egui::CursorIcon::ResizeNwSe);
 
-            if let Some(last_width) = last_width {
-                let changed = (available.x - last_width).abs() > 0.5;
+            if handle.dragged() {
+                let d = handle.drag_delta();
+                // Relative change of width and height, averaged.
+                let factor = 1.0
+                    + (d.x / used.width().max(1.0) + d.y / used.height().max(1.0)) / 2.0;
+                style.font_size = (size * factor).clamp(8.0, 400.0);
+                ctx.request_repaint();
+            }
 
-                if dragging && changed && last_width > 0.0 {
-                    let ratio = available.x / last_width;
-                    style.font_size = (size * ratio).clamp(8.0, 400.0);
-                    ctx.request_repaint();
-                }
+            // Two short diagonal lines, like a normal window's resize corner.
+            let color = if handle.hovered() || handle.dragged() {
+                egui::Color32::from_white_alpha(200)
+            } else {
+                egui::Color32::from_white_alpha(90)
+            };
+            let stroke = egui::Stroke::new(1.0, color);
+            let c = handle_rect.right_bottom();
+            for off in [4.0, 8.0] {
+                ui.painter().line_segment(
+                    [c - egui::vec2(off, 0.0), c - egui::vec2(0.0, off)],
+                    stroke,
+                );
             }
         }
     });
