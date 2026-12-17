@@ -188,7 +188,7 @@ impl eframe::App for TemplateApp {
             egui::Window::new("Tasks")
                 .open(&mut open)
                 .order(egui::Order::Foreground) // always above the elements
-                .pivot(egui::Align2::RIGHT_TOP)
+                .pivot(egui::Align2::LEFT_TOP)
                 .default_pos(start)
                 .movable(true)
                 .collapsible(false)
