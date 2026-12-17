@@ -68,7 +68,6 @@ impl Default for TemplateApp {
             tasks: TaskList::new(),
             new_task_title: String::new(),
             task_error: None,
-            settings: Settings::default(),
 
             timer: Timer::new(),
             styles: Styles::default(),
