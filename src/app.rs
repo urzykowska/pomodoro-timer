@@ -37,6 +37,11 @@ pub struct TemplateApp {
     /// Layouts saved by the user (kept between runs).
     saved_layouts: Vec<SavedLayout>,
 
+    /// When customizing, dropped elements snap to a grid.
+    snap_to_grid: bool,
+    /// Grid spacing in points.
+    grid_size: f32,
+
     /// Text typed into the "layout name" field.
     #[serde(skip)]
     new_layout_name: String,
@@ -57,6 +62,9 @@ impl Default for TemplateApp {
             editing_background: false,
 
             saved_layouts: Vec::new(),
+
+            snap_to_grid: true,
+            grid_size: 20.0,
             new_layout_name: String::new(),
         }
     }
@@ -143,10 +151,16 @@ impl eframe::App for TemplateApp {
         if self.show_settings {
             let mut open = true;
 
+            // Initial place: top-right corner, just below the menu bar.
+            // After that the user can drag the window anywhere.
+            let start = ctx.available_rect().right_top() + egui::vec2(-10.0, 10.0);
+
             egui::Window::new("Settings")
                 .open(&mut open)
                 .order(egui::Order::Foreground) // always above the elements
-                .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-10.0, 40.0))
+                .pivot(egui::Align2::RIGHT_TOP)
+                .default_pos(start)
+                .movable(true)
                 .collapsible(false)
                 .resizable(false)
                 .default_width(260.0)
@@ -164,6 +178,17 @@ impl eframe::App for TemplateApp {
                         ui.separator();
 
                         ui.checkbox(&mut self.customize, "customize");
+
+                        // Grid options only matter while customizing.
+                        ui.add_enabled_ui(self.customize, |ui| {
+                            ui.checkbox(&mut self.snap_to_grid, "Snap to grid");
+                            ui.add_enabled_ui(self.snap_to_grid, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.label("Grid size");
+                                    ui.add(egui::DragValue::new(&mut self.grid_size).range(5.0..=100.0).speed(1.0));
+                                });
+                            });
+                        });
 
                         // Restore every appearance option (styles, layout, background) to defaults.
                         if ui.button("Default").clicked() {
@@ -235,6 +260,12 @@ impl eframe::App for TemplateApp {
                 }
             }
 
+            // Grid used while customizing (None = snapping off).
+            let snap = (self.customize && self.snap_to_grid).then_some(self.grid_size);
+            if let Some(grid) = snap {
+                draw_grid(ui, panel_rect, grid);
+            }
+
             if self.customize {
                 let bg= ui.interact(panel_rect, ui.id().with("app_background"), egui::Sense::click());
                 if bg.double_clicked() {
@@ -250,19 +281,19 @@ impl eframe::App for TemplateApp {
 
             let remaining = self.timer.remaining(now, &self.settings);
 
-            if scaled_element(ctx, panel_rect, ElementId::Phase, self.customize, true, &mut self.styles.phase, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::Phase, self.customize, snap, true, &mut self.styles.phase, |ui, s| {
                 ui.label(styled_text(phase_name, s));
             }) {
                 self.editing = Some(ElementId::Phase);
             }
 
-            if scaled_element(ctx, panel_rect, ElementId::Timer, self.customize, true, &mut self.styles.timer, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::Timer, self.customize, snap, true, &mut self.styles.timer, |ui, s| {
                 ui.label(styled_text(format_mm_ss(remaining), s));
             }) {
                 self.editing = Some(ElementId::Timer);
             }
 
-            if scaled_element(ctx, panel_rect, ElementId::Blocks, self.customize, true, &mut self.styles.blocks, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::Blocks, self.customize, snap, true, &mut self.styles.blocks, |ui, s| {
                 ui.label(styled_text(
                     format!("Blocks finished: {}", self.timer.completed_work_blocks),
                     s,
@@ -272,7 +303,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Buttons:
-            if scaled_element(ctx, panel_rect, ElementId::MainButton, self.customize, true, &mut self.styles.main_button, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::MainButton, self.customize, snap, true, &mut self.styles.main_button, |ui, s| {
                 match self.timer.state {
                     TimerState::Idle => {
                         if ui.button(styled_text("Start", s)).clicked() {
@@ -295,7 +326,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 2: Reset
-            if scaled_element(ctx, panel_rect, ElementId::ResetButton, self.customize, true, &mut self.styles.reset_button, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::ResetButton, self.customize, snap, true, &mut self.styles.reset_button, |ui, s| {
                 if ui.button(styled_text("Reset", s)).clicked() {
                     self.timer.reset();
                 }
@@ -304,7 +335,7 @@ impl eframe::App for TemplateApp {
             }
 
             // Button 3: Skip
-            if scaled_element(ctx, panel_rect, ElementId::SkipButton, self.customize, true, &mut self.styles.skip_button, |ui, s| {
+            if scaled_element(ctx, panel_rect, ElementId::SkipButton, self.customize, snap, true, &mut self.styles.skip_button, |ui, s| {
                 if ui.button(styled_text("Skip", s)).clicked() {
                     self.timer.skip(now, &self.settings);
                 }
@@ -453,7 +484,9 @@ fn element_window(title: &str, customize: bool, resizable: bool, style: &Element
         .pivot(egui::Align2::CENTER_TOP)
         .movable(customize)
         .resizable(customize && resizable)
-        .title_bar(customize)
+        // No title bar: showing it in customize mode made every element taller
+        // and shifted the layout. Elements are dragged by their body instead.
+        .title_bar(false)
         .collapsible(false)
 }
 
@@ -463,6 +496,7 @@ fn scaled_element(
     area: egui::Rect,
     id: ElementId,
     customize: bool,
+    snap: Option<f32>,
     fit: bool,
     style: &mut ElementStyle,
     add_contents: impl FnOnce(&mut egui::Ui, &ElementStyle),
@@ -473,11 +507,15 @@ fn scaled_element(
     let default = default_position(id, area);
     let pos = style.pos.unwrap_or(default);
 
+    // While the mouse button is held, egui moves the window (drag).
+    // Otherwise we place it exactly at the saved (possibly snapped) position.
+    let pointer_down = ctx.input(|i| i.pointer.any_down());
+
     let mut window = element_window(id.title(), customize, fit, style, area);
-    window = if customize {
+    window = if customize && pointer_down {
         window.default_pos(pos) // can be dragged
     } else {
-        window.current_pos(pos) // layout locked, always exactly here
+        window.current_pos(pos) // exactly here
     };
 
     let shown = window.show(ctx, |ui| {
@@ -491,7 +529,9 @@ fn scaled_element(
         let used = ui.scope(|ui| add_contents(ui, &current)).response.rect;
 
         if customize {
-            let click = ui.interact(used, ui.id().with("edit"), egui::Sense::click());
+            let click = ui
+                .interact(used, ui.id().with("edit"), egui::Sense::click())
+                .on_hover_text(format!("{}: drag to move, double-click to edit", id.title()));
             if click.double_clicked() {
                 double_clicked = true;
             }
@@ -521,14 +561,55 @@ fn scaled_element(
     // which re-centres itself when the app window is resized.
     if customize {
         if let Some(inner) = shown {
-            let current = inner.response.rect.center_top();
+            let rect = inner.response.rect;
+            let current = rect.center_top();
+
             if style.pos.is_some() || (current - default).length() > 1.0 {
-                style.pos = Some(current);
+                // Snap once the element is dropped (mouse released).
+                style.pos = Some(match snap {
+                    Some(grid) if !pointer_down => snap_point(current, area, grid),
+                    _ => current,
+                });
             }
+
+            // Thin outline so you can see each element's box while customizing
+            // (drawn on top, so it doesn't change the element's size).
+            let painter = ctx.layer_painter(egui::LayerId::new(
+                egui::Order::Foreground,
+                egui::Id::new("customize_outlines"),
+            ));
+            painter.rect_stroke(
+                rect,
+                egui::CornerRadius::ZERO,
+                egui::Stroke::new(1.0, egui::Color32::from_white_alpha(60)),
+                egui::StrokeKind::Outside,
+            );
         }
     }
 
     double_clicked
+}
+
+/// Rounds a point to the nearest grid line, counting from the panel's top-left corner.
+fn snap_point(p: egui::Pos2, area: egui::Rect, grid: f32) -> egui::Pos2 {
+    let snap = |v: f32, origin: f32| origin + ((v - origin) / grid).round() * grid;
+    egui::pos2(snap(p.x, area.left()), snap(p.y, area.top()))
+}
+
+/// Faint dots on every grid point, drawn under the elements.
+fn draw_grid(ui: &egui::Ui, area: egui::Rect, grid: f32) {
+    let color = egui::Color32::from_white_alpha(25);
+    let painter = ui.painter();
+
+    let mut y = area.top();
+    while y <= area.bottom() {
+        let mut x = area.left();
+        while x <= area.right() {
+            painter.circle_filled(egui::pos2(x, y), 1.0, color);
+            x += grid;
+        }
+        y += grid;
+    }
 }
 
 /// Default layout: a centred column (phase, blocks, timer)
