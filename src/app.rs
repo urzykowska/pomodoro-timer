@@ -199,7 +199,7 @@ impl eframe::App for TemplateApp {
                             egui::TextEdit::singleline(&mut self.new_task_title).hint_text("New task").desired_width(190.0),
                         );
                     }) 
-                }
+                })
         }
         // Settings: a floating window drawn on top of the timer elements.
         // A local copy of the flag is used because the window's close button
