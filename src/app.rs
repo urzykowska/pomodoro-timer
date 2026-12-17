@@ -69,7 +69,7 @@ impl Default for TemplateApp {
             new_task_title: String::new(),
             task_error: None,
             settings: Settings::default(),
-            
+
             timer: Timer::new(),
             styles: Styles::default(),
             editing: None,
@@ -90,11 +90,17 @@ impl TemplateApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         egui_extras::install_image_loaders(&cc.egui_ctx);
         // Load previous app state (if any).
-        if let Some(storage) = cc.storage {
+        let mut app: Self = if let Some(storage) = cc.storage {
             eframe::get_value(storage, eframe::APP_KEY).unwrap_or_default()
         } else {
             Default::default()
-        }
+        };
+
+        let (tasks, error) = TaskList::load_or_backup(Path::new(TASK_FILE));
+        app.tasks = tasks;
+        app.task_error = error;
+
+        app
     }
 
     /// Replaces the whole appearance and moves the windows to the new positions.
