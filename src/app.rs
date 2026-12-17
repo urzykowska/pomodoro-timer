@@ -202,8 +202,41 @@ impl eframe::App for TemplateApp {
                         let add = ui
                             .add_enabled(!self.new_task_title.trim().is_empty(), egui::Button::new("Add"))
                             .clicked();
-                        
-                    }) 
+
+                        if enter || add {
+                            if self.tasks.add(&self.new_task_title).is_some() {
+                                self.new_task_title.clear();
+                                self.save_tasks();
+                            }
+                            field.request_focus();
+                        }
+                    });
+
+                    ui.label(format!(
+                        "{} to do, {} done",
+                        self.tasks.active_count(), self.tasks.done_count()
+                    ));
+                    ui.separator();
+
+                    let mut to_toggle = None;
+                    let mut to_delete = None;
+
+                    egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                        if self.tasks.is_empty() {
+                            ui.weak("No tasks yet");
+                        }
+
+                        for task in self.tasks.tasks() {
+                            ui.horizontal(|ui| {
+                                let mut done = task.done;
+                                let title= if task.done {
+                                    egui::RichText::new(&Task.title).strikethrough().weak()
+                                } else {
+                                    egui::RichText::new(&task.title)
+                                };
+                            })
+                        }
+                    })
                 }
         }
         // Settings: a floating window drawn on top of the timer elements.
