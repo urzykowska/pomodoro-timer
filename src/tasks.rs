@@ -6,6 +6,7 @@ use egui::Event::Text;
 use egui::accesskit::ActionData::SetScrollOffset;
 use serde::{Deserialize, Serialize};
  
+pub const TASK_FILE: &str = "tasks.json";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Task {
     pub id: u64,
