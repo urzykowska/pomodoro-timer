@@ -10,6 +10,7 @@ pub struct Task {
     pub completed_at: Option<DateTime<Local>>,
 }
 
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct TaskList {
     tasks: Vec<Task>,
     next_id: u64,
