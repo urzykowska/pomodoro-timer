@@ -1,7 +1,7 @@
 use chrono::{DateTime, Local};
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Task {
     pub id: u64,
     pub title: String,
@@ -60,5 +60,5 @@ impl TaskList {
 
     }
 
-    
+
 }
