@@ -11,6 +11,7 @@ pub struct Task {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct TaskList {
     tasks: Vec<Task>,
     next_id: u64,
