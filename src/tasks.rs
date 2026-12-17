@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Local};
 use egui::Event::Text;
+use egui::accesskit::ActionData::SetScrollOffset;
 use serde::{Deserialize, Serialize};
  
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -111,6 +112,13 @@ impl TaskList {
         let mut list: TaskList = serde_json::from_str(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
         list.repair_next_id();
         Ok(list)
+    }
+
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        let json = serde_json::to_string_pretty(self).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        let tmp = tmp_path(path);
+        fs::write(&tmp, json)?;
+        fs::rename(&tmp, path)
     }
 
     fn repair_next_id(&mut self) {
