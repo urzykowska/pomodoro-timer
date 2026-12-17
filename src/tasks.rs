@@ -128,3 +128,18 @@ impl TaskList {
         }
     }
 }
+
+fn tmp_path(path: &Path) -> PathBuf {
+    with_suffix(path, "tmp")
+}
+
+fn backup_path(path: &Path) -> PathBuf {
+    with_suffix(path, "bak")
+}
+
+fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(".");
+    name.push(suffix);
+    PathBuf::from(name)
+}
