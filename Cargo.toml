@@ -11,3 +11,4 @@ chrono = { version = "0.4.45", features = ["serde"] }
 egui_extras = { version = "0.33", features = ["all_loaders"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
 rfd = "0.15"
+serde_json = "1"
