@@ -90,9 +90,14 @@ impl TaskList {
         }
     }
 
+    /// Removes all finished tasks, returns how many were removed
     pub fn clear_done(&mut self) -> usize {
-        
+        let before = self.tasks.len();
+        self.tasks.retain(|t| !t.done);
+        before - self.tasks.len()
     }
+
+
 
 
 }
