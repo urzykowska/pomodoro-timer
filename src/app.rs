@@ -102,6 +102,14 @@ impl TemplateApp {
         app
     }
 
+    fn save_tasks(&mut self) {
+        self.task_error = self
+            .tasks
+            .save(Path::new(TASK_FILE))
+            .err()
+            .map(|e| format!("Could not save tasks: {e}"));
+    }
+    
     /// Replaces the whole appearance and moves the windows to the new positions.
     fn apply_styles(&mut self, ctx: &egui::Context, styles: Styles) {
         self.styles = styles;
