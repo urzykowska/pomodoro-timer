@@ -1,4 +1,4 @@
-use crate::settings::{Settings};
+use crate::settings::Settings;
 use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
@@ -28,6 +28,8 @@ pub struct Timer {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PhaseFinished {
     pub finished: Phase,
+    /// How long the finished phase was (used for statistics).
+    pub duration: Duration,
     pub next: Phase,
     pub completed_work_blocks: u32,
 }
@@ -69,27 +71,22 @@ impl Timer {
         }
     }
 
-    // reset the whole timer for this session
+    /// Resets the whole timer for this session.
     pub fn reset(&mut self) {
         *self = Self::new();
     }
 
+    /// Ends the current phase early. A skipped work block still counts towards
+    /// the long break, but no event is returned, so it doesn't go into statistics.
     pub fn skip(&mut self, now: Instant, settings: &Settings) {
-        if self.phase == Phase::Work {
-            // skipped work block counts as done
-            self.completed_work_blocks += 1;
-        }
-        self.phase = self.next_phase(settings);
-        self.state = TimerState::Idle;
-        if settings.auto_start_next {
-            self.start(now, settings);
-        }
+        self.finish_phase(now, settings);
     }
 
     fn next_phase(&self, settings: &Settings) -> Phase{
         match self.phase {
             Phase::Work => {
-                if self.completed_work_blocks % (settings.blocks_before_long.max(1)) == 0 {
+                // max(1): a 0 from a broken settings file must not divide by zero
+                if self.completed_work_blocks % settings.blocks_before_long.max(1) == 0 {
                     Phase::LongBreak
                 } else {
                     Phase::ShortBreak
@@ -99,7 +96,7 @@ impl Timer {
         }
     }
 
-    // how much time has elapsed in the current phase
+    /// How much time has elapsed in the current phase.
     pub fn elapsed(&self, now: Instant) -> Duration {
         match self.state {
             TimerState::Idle => Duration::ZERO,
@@ -117,12 +114,12 @@ impl Timer {
         }
     }
 
-    // how much time is left until the end of the phase
+    /// How much time is left until the end of the phase.
     pub fn remaining(&self, now: Instant, settings: &Settings) -> Duration {
         self.phase_duration(settings).saturating_sub(self.elapsed(now))
     }
 
-    // function either returns finish_phase or none
+    /// Ends the phase when its time is up; returns the event, or `None`.
     pub fn tick(&mut self, now: Instant, settings: &Settings) -> Option<PhaseFinished> {
         let is_running = matches!(self.state, TimerState::Running { .. });
 
@@ -135,6 +132,7 @@ impl Timer {
 
     pub fn finish_phase(&mut self, now: Instant, settings: &Settings) -> PhaseFinished {
         let finished = self.phase;
+        let duration = self.phase_duration(settings);
 
         if finished == Phase::Work {
             self.completed_work_blocks += 1;
@@ -148,6 +146,7 @@ impl Timer {
 
         PhaseFinished {
             finished,
+            duration,
             next: self.phase,
             completed_work_blocks: self.completed_work_blocks,
         }
@@ -157,5 +156,101 @@ impl Timer {
 impl Default for Timer {
     fn default() -> Self {
         Self::new()
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn settings() -> Settings {
+        Settings {
+            work_min: 25,
+            short_break_min: 5,
+            long_break_min: 15,
+            blocks_before_long: 2,
+            auto_start_next: false,
+        }
+    }
+
+    fn mins(m: u64) -> Duration {
+        Duration::from_secs(m * 60)
+    }
+
+    #[test]
+    fn pause_does_not_count_paused_time() {
+        let s = settings();
+        let t0 = Instant::now();
+        let mut timer = Timer::new();
+
+        timer.start(t0, &s);
+        timer.pause(t0 + mins(10));
+        // 30 minutes of pause
+        timer.resume(t0 + mins(40));
+
+        assert_eq!(timer.remaining(t0 + mins(40), &s), mins(15));
+    }
+
+    #[test]
+    fn tick_finishes_phase_exactly_once() {
+        let s = settings();
+        let t0 = Instant::now();
+        let mut timer = Timer::new();
+        timer.start(t0, &s);
+
+        assert!(timer.tick(t0 + mins(24), &s).is_none());
+        let event = timer.tick(t0 + mins(25), &s).expect("phase should end");
+        assert_eq!(event.finished, Phase::Work);
+        assert_eq!(event.duration, mins(25));
+        // Auto-start is off, so the timer waits and nothing happens on the next tick.
+        assert!(timer.tick(t0 + mins(26), &s).is_none());
+    }
+
+    #[test]
+    fn long_break_after_n_work_blocks() {
+        let s = settings(); // long break every 2 blocks
+        let now = Instant::now();
+        let mut timer = Timer::new();
+
+        timer.skip(now, &s); // work 1 done
+        assert_eq!(timer.phase, Phase::ShortBreak);
+        timer.skip(now, &s);
+        assert_eq!(timer.phase, Phase::Work);
+        timer.skip(now, &s); // work 2 done
+        assert_eq!(timer.phase, Phase::LongBreak);
+    }
+
+    #[test]
+    fn actions_in_wrong_state_do_nothing() {
+        let s = settings();
+        let t0 = Instant::now();
+        let mut timer = Timer::new();
+
+        timer.pause(t0); // idle → still idle
+        assert!(matches!(timer.state, TimerState::Idle));
+        timer.resume(t0);
+        assert!(matches!(timer.state, TimerState::Idle));
+
+        timer.start(t0, &s);
+        timer.start(t0 + mins(5), &s); // already running → time keeps going
+        assert_eq!(timer.elapsed(t0 + mins(5)), mins(5));
+    }
+
+    #[test]
+    fn changing_settings_mid_phase_does_not_change_it() {
+        let mut s = settings();
+        let t0 = Instant::now();
+        let mut timer = Timer::new();
+        timer.start(t0, &s);
+
+        s.work_min = 1;
+        assert_eq!(timer.remaining(t0 + mins(5), &s), mins(20));
+    }
+
+    #[test]
+    fn zero_blocks_before_long_does_not_panic() {
+        let mut s = settings();
+        s.blocks_before_long = 0;
+        let mut timer = Timer::new();
+        timer.skip(Instant::now(), &s);
     }
 }
