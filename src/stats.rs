@@ -1,15 +1,17 @@
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use chrono::{DateTime, Datelike, Days, Local, NaiveDate};
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
 pub const HISTORY_FILE: &str = "history.json";
 
+/// One finished work block.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SessionRecord {
-    pub ended_at: DateTime<local>,
+    pub ended_at: DateTime<Local>,
     pub seconds: u64,
 }
 
@@ -27,12 +29,12 @@ pub struct History {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct WeekStats {
-    pub monday: NaiveDate, // monday of this week
-    pub per_day: [u64; 7], // seconds of work per day
-    pub sessions: usize, // number of finished work blocks in the week
-    pub total: u64, // seconds of work in the whole week
-    pub days_counted: u32, // number of days the averagee is taken over
-    pub daily_average: u64 // average seconds of work per day
+    pub monday: NaiveDate,
+    pub per_day: [u64; 7],
+    pub sessions: usize,
+    pub total: u64,
+    pub days_counted: u32,
+    pub daily_average: u64,
 }
 
 impl History {
@@ -71,6 +73,12 @@ impl History {
             today.weekday().num_days_from_monday() + 1
         };
 
+        let daily_average = if days_counted == 0 {
+            0
+        } else {
+            total / days_counted as u64
+        };
+
         WeekStats {
             monday,
             per_day,
@@ -103,7 +111,7 @@ impl History {
                         backup.display()
                     )
                 } else {
-                    format!("Could not read {} ({e})", path.display())
+                    format!("Could not read {} ({e}).", path.display())
                 };
                 (Self::new(), Some(message))
             }
@@ -120,7 +128,6 @@ impl History {
     }
 }
 
-// monday of the week that contains 'date'
 pub fn monday_of(date: NaiveDate) -> NaiveDate {
     date - Days::new(date.weekday().num_days_from_monday() as u64)
 }
@@ -140,4 +147,105 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     name.push(".");
     name.push(suffix);
     PathBuf::from(name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    fn date(y: i32, m: u32, d: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, d).unwrap()
+    }
+
+    fn at(y: i32, m: u32, d: u32, h: u32) -> DateTime<Local> {
+        Local.with_ymd_and_hms(y, m, d, h, 0, 0).unwrap()
+    }
+
+    const BLOCK: Duration = Duration::from_secs(25 * 60);
+
+    #[test]
+    fn monday_of_any_day() {
+        // 2026-12-14 is a Monday.
+        assert_eq!(monday_of(date(2026, 12, 14)), date(2026, 12, 14));
+        assert_eq!(monday_of(date(2026, 12, 17)), date(2026, 12, 14));
+        assert_eq!(monday_of(date(2026, 12, 20)), date(2026, 12, 14));
+        assert_eq!(monday_of(date(2026, 12, 21)), date(2026, 12, 21));
+    }
+
+    #[test]
+    fn sessions_go_to_the_right_day() {
+        let mut h = History::new();
+        h.add(at(2026, 12, 14, 10), BLOCK); // Monday
+        h.add(at(2026, 12, 14, 11), BLOCK); // Monday
+        h.add(at(2026, 12, 16, 9), BLOCK); // Wednesday
+
+        let w = h.week_stats(date(2026, 12, 14), date(2026, 12, 20));
+        assert_eq!(w.per_day[0], 2 * 25 * 60);
+        assert_eq!(w.per_day[1], 0);
+        assert_eq!(w.per_day[2], 25 * 60);
+        assert_eq!(w.sessions, 3);
+        assert_eq!(w.total, 3 * 25 * 60);
+    }
+
+    #[test]
+    fn other_weeks_are_ignored() {
+        let mut h = History::new();
+        h.add(at(2026, 12, 13, 10), BLOCK); // Sunday of the previous week
+        h.add(at(2026, 12, 21, 10), BLOCK); // Monday of the next week
+
+        let w = h.week_stats(date(2026, 12, 14), date(2026, 12, 30));
+        assert_eq!(w.total, 0);
+        assert_eq!(w.sessions, 0);
+    }
+
+    #[test]
+    fn average_of_past_week_uses_seven_days() {
+        let mut h = History::new();
+        h.add(at(2026, 12, 14, 10), Duration::from_secs(7 * 60 * 60));
+
+        let w = h.week_stats(date(2026, 12, 14), date(2026, 12, 30));
+        assert_eq!(w.days_counted, 7);
+        assert_eq!(w.daily_average, 60 * 60);
+    }
+
+    #[test]
+    fn average_of_current_week_uses_days_so_far() {
+        let mut h = History::new();
+        h.add(at(2026, 12, 14, 10), Duration::from_secs(3 * 60 * 60));
+
+        // Today is Wednesday → 3 days counted.
+        let w = h.week_stats(date(2026, 12, 14), date(2026, 12, 16));
+        assert_eq!(w.days_counted, 3);
+        assert_eq!(w.daily_average, 60 * 60);
+    }
+
+    #[test]
+    fn future_week_has_no_average() {
+        let h = History::new();
+        let w = h.week_stats(date(2027, 1, 4), date(2026, 12, 16));
+        assert_eq!(w.days_counted, 0);
+        assert_eq!(w.daily_average, 0);
+    }
+
+    #[test]
+    fn formats_hours_and_minutes() {
+        assert_eq!(format_hm(45 * 60), "45 min");
+        assert_eq!(format_hm(125 * 60), "2 h 05 min");
+        assert_eq!(format_hm(0), "0 min");
+    }
+
+    #[test]
+    fn save_and_load_round_trip() {
+        let dir = std::env::temp_dir().join(format!("pomodoro-stats-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("history.json");
+
+        let mut h = History::new();
+        h.add(at(2026, 12, 14, 10), BLOCK);
+        h.save(&path).unwrap();
+
+        let loaded = History::load(&path).unwrap();
+        assert_eq!(loaded.sessions, h.sessions);
+    }
 }
