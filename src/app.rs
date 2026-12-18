@@ -230,7 +230,7 @@ impl eframe::App for TemplateApp {
                             ui.horizontal(|ui| {
                                 let mut done = task.done;
                                 let title= if task.done {
-                                    egui::RichText::new(&Task.title).strikethrough().weak()
+                                    egui::RichText::new(&task.title).strikethrough().weak()
                                 } else {
                                     egui::RichText::new(&task.title)
                                 };
