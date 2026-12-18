@@ -3,6 +3,7 @@ mod timer;
 mod settings;
 mod tasks;
 mod style;
+mod stats;
 
 /*
 .with_icon(
