@@ -4,7 +4,10 @@ use std::path::Path;
 use crate::settings::{ElementId, Settings, Styles};
 use crate::style::{BackgroundStyle, ElementStyle, FontChoice};
 use crate::timer::{Phase, Timer, TimerState, PhaseFinished};
+use crate::stats::{format_hm, monday_of, History, WeekStats, HISTORY_FILE};
 use crate::tasks::{TaskList, TASK_FILE};
+
+use chrono::{Datelike, Days, Local, NaiveDate};
 
 /// A named snapshot of the whole appearance (styles, positions, background).
 #[derive(Clone, serde::Deserialize, serde::Serialize)]
@@ -28,6 +31,19 @@ pub struct TemplateApp {
     new_task_title: String,
     #[serde(skip)]
     task_error: Option<String>,
+
+    /// Statistics window open/closed (toggled from the menu bar).
+    #[serde(skip)]
+    show_stats: bool,
+    /// Finished work blocks, kept in their own `history.json`.
+    #[serde(skip)]
+    history: History,
+    /// Last problem with reading/writing `history.json`.
+    #[serde(skip)]
+    history_error: Option<String>,
+    /// Monday of the week shown in the statistics window.
+    #[serde(skip)]
+    stats_week: NaiveDate,
 
     #[serde(skip)]
     timer: Timer,
@@ -67,6 +83,11 @@ impl Default for TemplateApp {
             new_task_title: String::new(),
             task_error: None,
 
+            show_stats: false,
+            history: History::new(),
+            history_error: None,
+            stats_week: monday_of(Local::now().date_naive()),
+
             timer: Timer::new(),
             styles: Styles::default(),
             editing: None,
@@ -97,6 +118,10 @@ impl TemplateApp {
         app.tasks = tasks;
         app.task_error = error;
 
+        let (history, error) = History::load_or_backup(Path::new(HISTORY_FILE));
+        app.history = history;
+        app.history_error = error;
+
         app
     }
 
@@ -106,6 +131,15 @@ impl TemplateApp {
             .save(Path::new(TASK_FILE))
             .err()
             .map(|e| format!("Could not save tasks: {e}"));
+    }
+
+    /// Writes the statistics history to `history.json`.
+    fn save_history(&mut self) {
+        self.history_error = self
+            .history
+            .save(Path::new(HISTORY_FILE))
+            .err()
+            .map(|e| format!("Could not save statistics: {e}"));
     }
 
     /// Replaces the whole appearance and moves the windows to the new positions.
@@ -134,7 +168,11 @@ impl TemplateApp {
             egui::UserAttentionType::Informational,
         ));
 
-        let _ = event;
+        // Only finished (not skipped) work blocks count as productive time.
+        if event.finished == Phase::Work {
+            self.history.add(Local::now(), event.duration);
+            self.save_history();
+        }
     }
 }
 
@@ -175,12 +213,18 @@ impl eframe::App for TemplateApp {
                 if ui.button("Tasks").clicked() {
                     self.show_tasks = !self.show_tasks;
                 }
+
+                ui.add_space(16.0);
+
+                if ui.button("Stats").clicked() {
+                    self.show_stats = !self.show_stats;
+                }
             });
         });
 
         if self.show_tasks {
             let mut open = true;
-            let start = ctx.available_rect().left_top() + egui::vec2(-10.0, 10.0);
+            let start = ctx.available_rect().left_top() + egui::vec2(10.0, 10.0);
             egui::Window::new("Tasks")
                 .open(&mut open)
                 .order(egui::Order::Foreground) // always above the elements
@@ -274,6 +318,82 @@ impl eframe::App for TemplateApp {
             }
         }
 
+        // Statistics: weekly productive time, same style as Tasks/Settings.
+        if self.show_stats {
+            let mut open = true;
+            let start = ctx.available_rect().center_top() + egui::vec2(0.0, 10.0);
+
+            egui::Window::new("Statistics")
+                .open(&mut open)
+                .order(egui::Order::Foreground)
+                .pivot(egui::Align2::CENTER_TOP)
+                .default_pos(start)
+                .movable(true)
+                .collapsible(false)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    let today = Local::now().date_naive();
+                    let this_week = monday_of(today);
+                    let week = self.history.week_stats(self.stats_week, today);
+                    let sunday = week.monday + Days::new(6);
+
+                    // Week navigation.
+                    ui.horizontal(|ui| {
+                        if ui.button("<").on_hover_text("Previous week").clicked() {
+                            self.stats_week = self.stats_week - Days::new(7);
+                        }
+                        ui.label(format!(
+                            "Week {}: {} – {}",
+                            week.monday.iso_week().week(),
+                            week.monday.format("%d.%m"),
+                            sunday.format("%d.%m.%Y"),
+                        ));
+                        let is_current = self.stats_week >= this_week;
+                        if ui
+                            .add_enabled(!is_current, egui::Button::new(">"))
+                            .on_hover_text("Next week")
+                            .clicked()
+                        {
+                            self.stats_week = self.stats_week + Days::new(7);
+                        }
+                        if !is_current && ui.button("This week").clicked() {
+                            self.stats_week = this_week;
+                        }
+                    });
+
+                    ui.separator();
+                    week_chart(ui, &week, today);
+                    ui.separator();
+
+                    egui::Grid::new("stats_summary").num_columns(2).show(ui, |ui| {
+                        ui.label("Total");
+                        ui.strong(format_hm(week.total));
+                        ui.end_row();
+
+                        ui.label("Daily average");
+                        ui.strong(format_hm(week.daily_average));
+                        ui.end_row();
+
+                        ui.label("Work blocks");
+                        ui.strong(week.sessions.to_string());
+                        ui.end_row();
+                    });
+
+                    if week.days_counted > 0 && week.days_counted < 7 {
+                        ui.weak(format!("Average over the {} days so far.", week.days_counted));
+                    }
+
+                    if let Some(error) = &self.history_error {
+                        ui.separator();
+                        ui.colored_label(egui::Color32::LIGHT_RED, error);
+                    }
+                });
+
+            if !open {
+                self.show_stats = false;
+            }
+        }
+
         // Settings: a floating window drawn on top of the timer elements.
         // A local copy of the flag is used because the window's close button
         // needs `&mut bool` while the contents need `&mut self`.
@@ -304,6 +424,7 @@ impl eframe::App for TemplateApp {
                         ui.label("Blocks before long break");
                         ui.add(egui::Slider::new(&mut self.settings.blocks_before_long, 1..=20));
                         ui.checkbox(&mut self.settings.auto_start_next, "Start next phase automatically");
+
                         ui.separator();
 
                         ui.checkbox(&mut self.customize, "customize");
@@ -483,6 +604,7 @@ impl eframe::App for TemplateApp {
 
             egui::Window::new("Edit: Background")
                 .open(&mut open)
+                .order(egui::Order::Foreground)
                 .collapsible(false)
                 .resizable(false)
                 .show(ctx, |ui| {
@@ -499,6 +621,7 @@ impl eframe::App for TemplateApp {
 
             egui::Window::new(format!("Edit: {}", id.title()))
                 .open(&mut open)
+                .order(egui::Order::Foreground)
                 .collapsible(false)
                 .resizable(false)
                 .show(ctx, |ui| {
@@ -702,7 +825,7 @@ fn scaled_element(
             } else {
                 egui::Color32::from_white_alpha(90)
             };
-            let stroke = egui::Stroke::new(1.0, color);
+            let stroke = egui::Stroke::new(1.0_f32, color);
             let c = handle_rect.right_bottom();
             for off in [4.0, 8.0] {
                 ui.painter().line_segment(
@@ -738,13 +861,76 @@ fn scaled_element(
             painter.rect_stroke(
                 rect,
                 egui::CornerRadius::ZERO,
-                egui::Stroke::new(1.0, egui::Color32::from_white_alpha(60)),
+                egui::Stroke::new(1.0_f32, egui::Color32::from_white_alpha(60)),
                 egui::StrokeKind::Outside,
             );
         }
     }
 
     double_clicked
+}
+
+/// Bar chart of one week: one bar per day, minutes above each bar,
+/// day names underneath. Today's bar is drawn in a stronger colour.
+fn week_chart(ui: &mut egui::Ui, week: &WeekStats, today: NaiveDate) {
+    const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+    let size = egui::vec2(320.0, 150.0);
+    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+    let painter = ui.painter_at(rect);
+
+    let label_height = 16.0; // day names
+    let value_height = 16.0; // minutes above the bars
+    let bottom = rect.bottom() - label_height;
+    let chart_height = size.y - label_height - value_height;
+
+    // At least one hour on the scale, so a single short block isn't a full-height bar.
+    let max = week.per_day.iter().copied().max().unwrap_or(0).max(60 * 60) as f32;
+
+    let slot = size.x / 7.0;
+    let bar_width = slot * 0.6;
+
+    let text_color = ui.visuals().text_color();
+    let weak_color = ui.visuals().weak_text_color();
+    let bar_color = ui.visuals().selection.bg_fill.gamma_multiply(0.6);
+    let today_color = ui.visuals().selection.bg_fill;
+
+    for (i, &seconds) in week.per_day.iter().enumerate() {
+        let day = week.monday + Days::new(i as u64);
+        let cx = rect.left() + slot * (i as f32 + 0.5);
+        let height = chart_height * seconds as f32 / max;
+
+        let bar = egui::Rect::from_min_max(
+            egui::pos2(cx - bar_width / 2.0, bottom - height),
+            egui::pos2(cx + bar_width / 2.0, bottom),
+        );
+        let color = if day == today { today_color } else { bar_color };
+        painter.rect_filled(bar, egui::CornerRadius::same(2), color);
+
+        if seconds > 0 {
+            painter.text(
+                egui::pos2(cx, bar.top() - 2.0),
+                egui::Align2::CENTER_BOTTOM,
+                format!("{}m", seconds / 60),
+                egui::FontId::proportional(11.0),
+                text_color,
+            );
+        }
+
+        painter.text(
+            egui::pos2(cx, rect.bottom()),
+            egui::Align2::CENTER_BOTTOM,
+            DAYS[i],
+            egui::FontId::proportional(12.0),
+            if day == today { text_color } else { weak_color },
+        );
+    }
+
+    // Base line.
+    painter.line_segment(
+        [egui::pos2(rect.left(), bottom), egui::pos2(rect.right(), bottom)],
+        egui::Stroke::new(1.0_f32, weak_color),
+    );
 }
 
 /// Rounds a point to the nearest grid line, counting from the panel's top-left corner.
