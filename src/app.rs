@@ -16,8 +16,6 @@ pub struct SavedLayout {
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct TemplateApp {
-    label: String,
-
     #[serde(skip)]
     show_settings: bool,
     settings: Settings,
