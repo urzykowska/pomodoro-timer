@@ -1,4 +1,4 @@
-use crate::settings::{self, Settings};
+use crate::settings::{Settings};
 use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
