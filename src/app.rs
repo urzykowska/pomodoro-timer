@@ -234,10 +234,44 @@ impl eframe::App for TemplateApp {
                                 } else {
                                     egui::RichText::new(&task.title)
                                 };
-                            })
+
+                                if ui.checkbox(&mut done, title).changed() {
+                                    to_toggle = Some(task.id);
+                                }
+
+                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui|
+                                {
+                                    if ui.small_button("X").on_hover_text("Delete").clicked() {
+                                        to_delete = Some(task.id);
+                                    }
+                                });
+                            });
                         }
-                    })
-                }
+                    });
+
+                    if let Some(id) = to_toggle {
+                        self.tasks.toggle_done(id);
+                        self.save_tasks();
+                    }
+                    if let Some(id) = to_delete{ 
+                        self.tasks.remove(id);
+                        self.save_tasks();
+                    }
+
+                    if self.tasks.done_count() > 0 {
+                        ui.separator();
+                        if ui.button("Clear done").clicked() {
+                            self.tasks.clear_done();
+                            self.save_tasks();
+                        }
+                    }
+
+                    if let Some(error) = &self.task_error {
+                        ui.separator();
+                        ui.colored_label(egui::Color32::LIGHT_RED, error);
+                    }
+                });
+            
         }
         // Settings: a floating window drawn on top of the timer elements.
         // A local copy of the flag is used because the window's close button
