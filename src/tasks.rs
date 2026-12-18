@@ -127,7 +127,7 @@ impl TaskList {
                         backup.display()
                     )
                 } else {
-                    format!("Coudl not read {} ({e}). Starting with an empty list", path.display())
+                    format!("Could not read {} ({e}). Starting with an empty list", path.display())
                 };
                 (Self::new(), Some(message))
             }
