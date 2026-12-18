@@ -198,7 +198,7 @@ impl eframe::App for TemplateApp {
                         let field = ui.add(
                             egui::TextEdit::singleline(&mut self.new_task_title).hint_text("New task").desired_width(190.0),
                         );
-                        let enter = field.lost_focus() && ui,input(|i| i.key_pressed(egui::Key::Enter));
+                        let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         let add = ui
                             .add_enabled(!self.new_task_title.trim().is_empty(), egui::Button::new("Add"))
                             .clicked();
@@ -276,7 +276,7 @@ impl eframe::App for TemplateApp {
                 self.show_tasks = false;
             }
         }
-        
+
         // Settings: a floating window drawn on top of the timer elements.
         // A local copy of the flag is used because the window's close button
         // needs `&mut bool` while the contents need `&mut self`.
