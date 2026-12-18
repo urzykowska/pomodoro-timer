@@ -2,8 +2,6 @@ use std::{fs, io};
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Local};
-use egui::Event::Text;
-use egui::accesskit::ActionData::SetScrollOffset;
 use serde::{Deserialize, Serialize};
  
 pub const TASK_FILE: &str = "tasks.json";
