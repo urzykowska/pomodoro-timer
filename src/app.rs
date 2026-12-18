@@ -276,6 +276,7 @@ impl eframe::App for TemplateApp {
                 self.show_tasks = false;
             }
         }
+        
         // Settings: a floating window drawn on top of the timer elements.
         // A local copy of the flag is used because the window's close button
         // needs `&mut bool` while the contents need `&mut self`.
