@@ -89,7 +89,7 @@ impl Timer {
     fn next_phase(&self, settings: &Settings) -> Phase{
         match self.phase {
             Phase::Work => {
-                if self.completed_work_blocks % (settings.blocks_before_long) == 0 {
+                if self.completed_work_blocks % (settings.blocks_before_long.max(1)) == 0 {
                     Phase::LongBreak
                 } else {
                     Phase::ShortBreak
