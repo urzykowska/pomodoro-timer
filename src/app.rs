@@ -183,7 +183,7 @@ impl eframe::App for TemplateApp {
 
         if self.show_tasks {
             let mut open = true;
-            let start = ctx.available_rect().right_top() + egui::vec2(-10.0, 10.0);
+            let start = ctx.available_rect().left_top() + egui::vec2(-10.0, 10.0);
             egui::Window::new("Tasks")
                 .open(&mut open)
                 .order(egui::Order::Foreground) // always above the elements
