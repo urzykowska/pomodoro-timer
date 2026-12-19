@@ -1,1 +1,6 @@
 /target
+
+tasks.json
+history.json
+*.bak
+*.tmp
